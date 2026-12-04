@@ -538,7 +538,7 @@
     ];
 
     let currentCategory = 'All';
-    let activeRecipeId = recipes.id;
+    let activeRecipeId = recipes[0].id;
     let favorites = JSON.parse(localStorage.getItem('baking_favs') || '[]');
 
     function setCategory(cat, btn) {
@@ -580,7 +580,7 @@
         </div>
       `).join('');
 
-      const active = recipes.find(r => r.id === activeRecipeId) || filtered;
+      const active = recipes.find(r => r.id === activeRecipeId) || filtered[0];
       if(active) {
         detail.innerHTML = `
           <div class="recipe-header">
