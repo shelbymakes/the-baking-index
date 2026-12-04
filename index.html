@@ -44,7 +44,7 @@
 
     .tagline {
       font-size: 0.85rem;
-      opacity: 0.85;
+      opacity: 0.9;
       background: rgba(255,255,255,0.15);
       padding: 4px 12px;
       border-radius: 20px;
@@ -139,7 +139,7 @@
 
     .card-title {
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.98rem;
       color: var(--text-plum);
     }
 
@@ -259,7 +259,7 @@
 
   <header>
     <h1>The Baking Index</h1>
-    <span class="tagline">Metric Components & Recipes</span>
+    <span class="tagline">Metric Components & Standalone Recipes</span>
   </header>
 
   <div class="search-filter-bar">
@@ -268,6 +268,7 @@
     <button class="filter-btn" onclick="setCategory('Sponges & Doughs', this)">Sponges & Doughs</button>
     <button class="filter-btn" onclick="setCategory('Buttercreams & Frostings', this)">Buttercreams & Frostings</button>
     <button class="filter-btn" onclick="setCategory('Custards & Creams', this)">Custards & Creams</button>
+    <button class="filter-btn" onclick="setCategory('Jams & Preserves', this)">Jams & Preserves</button>
     <button class="filter-btn" onclick="setCategory('Confectionery & Treats', this)">Confectionery</button>
     <button class="filter-btn" onclick="setCategory('Favorites', this)">★ Favorites</button>
   </div>
@@ -280,22 +281,265 @@
   </div>
 
   <script>
-    let recipes = [];
-    let currentCategory = 'All';
-    let activeRecipeId = null;
-    let favorites = JSON.parse(localStorage.getItem('baking_favs') || '[]');
+    const recipes = [
+      {
+        id: "focaccia",
+        title: "Homemade Focaccia",
+        category: "Sponges & Doughs",
+        prepTime: "2 hrs (incl. proofing)",
+        bakeTemp: "220°C",
+        yield: "1 pan (30x20cm)",
+        ingredients: [
+          "500g bread flour (100%)",
+          "425mL warm water (85%)",
+          "7g instant yeast (1.5%)",
+          "10g fine sea salt (2%)",
+          "30mL extra virgin olive oil (plus extra for pan)",
+          "Flaky sea salt & fresh rosemary for topping"
+        ],
+        steps: [
+          "In a bowl, mix 425mL warm water and 7g instant yeast together and set aside for 5 minutes until bubbling.",
+          "Weigh out 500g bread flour and 10g salt in a large bowl. Combine with the 425mL activated yeast liquid and 30mL olive oil.",
+          "Mix to develop gluten strands until a wet, sticky dough forms, then let sit for 10–15 minutes.",
+          "Place in a well-oiled baking pan (30x20cm) and let rise, covered, for at least 1 hour (longer is better!).",
+          "Generously cover the dough in olive oil, dimple deeply with your fingertips, and add flaky sea salt and rosemary toppings.",
+          "Bake at 220°C for 20–30 minutes until golden brown and crisp."
+        ]
+      },
+      {
+        id: "pistachio-cake",
+        title: "Pistachio Cake",
+        category: "Sponges & Doughs",
+        prepTime: "15 mins",
+        bakeTemp: "175°C",
+        yield: "3x 15cm (6\") cake tins",
+        ingredients: [
+          "100g shelled pistachios",
+          "220g granulated sugar",
+          "250g plain flour",
+          "2.5 tsp baking powder",
+          "0.5 tsp salt",
+          "280mL soy milk",
+          "4 tsp apple cider vinegar",
+          "120mL olive oil",
+          "1 tbsp vanilla extract"
+        ],
+        steps: [
+          "In a food processor, blend 100g pistachios and 220g sugar together until finely ground.",
+          "Add the nut and sugar mixture to 250g flour, 2.5 tsp baking powder, and 0.5 tsp salt in a mixing bowl.",
+          "In a separate jug, mix wet ingredients: 280mL soy milk, 4 tsp vinegar, 120mL olive oil, and 1 tbsp vanilla.",
+          "Combine wet and dry ingredients. Mix just until smooth—do not overmix.",
+          "Divide batter evenly into 3x 15cm parchment-lined tins and bake at 175°C for 20–25 minutes.",
+          "Cool in the tin for 15 minutes before turning out onto a wire rack."
+        ]
+      },
+      {
+        id: "lemon-cake",
+        title: "Lemon Cake",
+        category: "Sponges & Doughs",
+        prepTime: "15 mins",
+        bakeTemp: "175°C",
+        yield: "1 loaf / sheet cake",
+        ingredients: [
+          "325g plain flour",
+          "25g cornstarch",
+          "220g sugar",
+          "11g baking powder",
+          "130g soy milk",
+          "50g fresh lemon juice",
+          "120g vegetable oil",
+          "1 tbsp vanilla extract",
+          "Zest of 1 fresh lemon"
+        ],
+        steps: [
+          "Whisk together dry ingredients: 325g flour, 25g cornstarch, 220g sugar, and 11g baking powder.",
+          "Whisk together wet ingredients: 130g soy milk, 50g lemon juice, 120g oil, 1 tbsp vanilla, and lemon zest.",
+          "Pour wet mixture into dry ingredients and whisk until smooth and lump-free.",
+          "Pour into lined baking tin and bake at 175°C for 25–30 minutes until a toothpick comes out clean."
+        ]
+      },
+      {
+        id: "sumac-cake",
+        title: "Sumac Cake (Dress Cake Base)",
+        category: "Sponges & Doughs",
+        prepTime: "20 mins",
+        bakeTemp: "180°C",
+        yield: "Multi-layer sponge base",
+        ingredients: [
+          "250g flour",
+          "175g sugar",
+          "210mL soy milk",
+          "1.5 tbsp white vinegar",
+          "1 tsp baking powder",
+          "0.5 tsp baking soda",
+          "0.5 tsp salt",
+          "40g vegetable oil",
+          "30g melted vegan butter",
+          "1 tbsp sumac powder"
+        ],
+        steps: [
+          "Curdle 210mL soy milk with 1.5 tbsp white vinegar and set aside for 5 minutes.",
+          "Sift dry ingredients: 250g flour, 175g sugar, 1 tsp baking powder, 0.5 tsp baking soda, 0.5 tsp salt, and 1 tbsp sumac.",
+          "Whisk 40g oil and 30g melted butter into the curdled milk, then gently combine with dry ingredients.",
+          "Pour into prepared baking tins and bake at 180°C for 25–30 minutes."
+        ]
+      },
+      {
+        id: "swiss-meringue-bc",
+        title: "Swiss Meringue Buttercream (Vegan)",
+        category: "Buttercreams & Frostings",
+        prepTime: "20 mins",
+        bakeTemp: "N/A",
+        yield: "Coats 1 double-layer cake",
+        ingredients: [
+          "150g aquafaba (chickpea liquid)",
+          "250g caster sugar",
+          "275g vegan butter (cubed, room temperature)"
+        ],
+        steps: [
+          "Combine 150g aquafaba and 250g sugar in a heatproof bowl over a saucepan of simmering water.",
+          "Whisk constantly until the sugar granules are completely dissolved.",
+          "Transfer to a stand mixer and whip on high speed until stiff, glossy peaks form and the bowl cools completely.",
+          "Switch to the paddle attachment. Gradually add 275g room temperature cubed vegan butter, beating until smooth and silky."
+        ]
+      },
+      {
+        id: "earl-grey-custard",
+        title: "Earl Grey Pastry Cream",
+        category: "Custards & Creams",
+        prepTime: "25 mins",
+        bakeTemp: "N/A",
+        yield: "400g pastry cream",
+        ingredients: [
+          "500g soy milk",
+          "50g loose leaf Earl Grey tea",
+          "60g sugar",
+          "50g cornstarch",
+          "120g vegan butter"
+        ],
+        steps: [
+          "Simmer 500g soy milk with 50g loose leaf Earl Grey tea off heat for 15 minutes to infuse, then strain.",
+          "In a bowl, whisk 60g sugar and 50g cornstarch together.",
+          "Reheat tea-infused milk and gradually pour into sugar/cornstarch mixture while whisking to temper.",
+          "Return to saucepan and cook over medium heat, whisking constantly until thick and bubbling.",
+          "Remove from heat, whisk in 120g vegan butter, and press plastic wrap directly onto the surface to chill."
+        ]
+      },
+      {
+        id: "sweet-carrot-jam",
+        title: "Sweet Carrot Jam (Cardamom & Citrus)",
+        category: "Jams & Preserves",
+        prepTime: "15 mins",
+        bakeTemp: "N/A",
+        yield: "1 jar (approx 350g)",
+        ingredients: [
+          "250mL water",
+          "1 tbsp whole cardamom pods",
+          "1 lemon (zest & juice)",
+          "1 orange (zest & juice)",
+          "110g finely grated carrots",
+          "200g sugar",
+          "0.5 tbsp ground cinnamon"
+        ],
+        steps: [
+          "Simmer 250mL water, 1 tbsp cardamom pods, zest & juice of 1 lemon, and zest & juice of 1 orange for 10 minutes.",
+          "Strain out cardamom pods and citrus peels.",
+          "Return liquid to pan, stir in 110g grated carrots, 200g sugar, and 0.5 tbsp cinnamon.",
+          "Simmer for 10–12 minutes until thickened into a glossy spread. Pour into a bowl to cool."
+        ]
+      },
+      {
+        id: "blueberry-jelly",
+        title: "Blueberry Jelly",
+        category: "Jams & Preserves",
+        prepTime: "10 mins",
+        bakeTemp: "N/A",
+        yield: "250g jelly layer",
+        ingredients: [
+          "200g blueberry juice",
+          "2 packets vegatine (or 1.2g agar agar powder)",
+          "50g sugar"
+        ],
+        steps: [
+          "Combine 200g blueberry juice, 50g sugar, and 2 packets vegatine in a small saucepan.",
+          "Bring to a full rolling boil for 1–2 minutes while stirring continuously.",
+          "Pour into mold or cake layer ring and chill for 30 minutes until set firm."
+        ]
+      },
+      {
+        id: "pecan-biscotti",
+        title: "Pecan Biscotti",
+        category: "Confectionery & Treats",
+        prepTime: "15 mins",
+        bakeTemp: "175°C",
+        yield: "18 pieces",
+        ingredients: [
+          "250g plain flour",
+          "150g caster sugar",
+          "5g baking powder",
+          "2g ground cinnamon",
+          "100g toasted pecans (coarsely chopped)",
+          "60mL vegetable oil",
+          "60mL soy milk",
+          "5mL vanilla extract"
+        ],
+        steps: [
+          "In a bowl, whisk together 250g flour, 150g sugar, 5g baking powder, 2g cinnamon, and 100g chopped pecans.",
+          "Stir in 60mL vegetable oil, 60mL soy milk, and 5mL vanilla extract until a firm dough forms.",
+          "Shape into a log (30x7cm) on a parchment-lined tray. Bake at 175°C for 30–35 minutes.",
+          "Cool log completely, then slice diagonally into 1.5cm slices using a serrated knife.",
+          "Bake slices a second time at 175°C for 10 minutes per side until crisp and golden."
+        ]
+      },
+      {
+        id: "pistachio-truffles",
+        title: "Pistachio Dark Chocolate Truffles",
+        category: "Confectionery & Treats",
+        prepTime: "30 mins + chilling",
+        bakeTemp: "N/A",
+        yield: "75–80 truffles",
+        ingredients: [
+          "560g dark chocolate (50%-74%), finely chopped",
+          "240mL Flora Professional Plant Cream",
+          "60g pure pistachio paste",
+          "Pinch fine sea salt",
+          "150g crushed pistachios (for rolling)"
+        ],
+        steps: [
+          "Heat 240mL plant cream until simmering, then pour directly over 560g chopped dark chocolate. Let sit 2 minutes.",
+          "Stir gently until smooth and glossy. Fold in 60g pistachio paste and a pinch of salt.",
+          "Press plastic wrap onto the surface and chill for 2–3 hours until firm.",
+          "Scoop ~2cm balls, roll between palms, and roll in 150g crushed pistachios."
+        ]
+      },
+      {
+        id: "peanut-butter-fudge",
+        title: "Salted Peanut Butter Fudge",
+        category: "Confectionery & Treats",
+        prepTime: "20 mins",
+        bakeTemp: "N/A",
+        yield: "80 squares",
+        ingredients: [
+          "240mL Flora Professional Plant Cream",
+          "800g granulated sugar",
+          "2 tbsp pure molasses",
+          "110g Violife Vioblock butter (cubed)",
+          "250g smooth 100% natural peanut butter",
+          "2 tsp vanilla extract",
+          "0.5 tsp sea salt & flaky sea salt for top"
+        ],
+        steps: [
+          "Combine 240mL plant cream, 800g sugar, and 2 tbsp molasses in a heavy pot. Bring to boil over medium heat, then stop stirring.",
+          "Boil undisturbed until candy thermometer reaches 113°C–114°C.",
+          "Remove from heat. Drop 110g cubed butter, 250g peanut butter, 2 tsp vanilla, and 0.5 tsp salt on top—DO NOT STIR. Cool untouched to 43°C (35 mins).",
+          "Beat vigorously for 3–5 minutes until thick and matte. Press into a lined 20x20cm pan and sprinkle with flaky sea salt."
+        ]
+      }
+    ];
 
-    fetch('recipes.json')
-      .then(res => res.json())
-      .then(data => {
-        recipes = data;
-        if(recipes.length > 0) activeRecipeId = recipes[0].id;
-        render();
-      })
-      .catch(err => {
-        console.error('Error loading recipes.json:', err);
-        document.getElementById('detailView').innerHTML = '<p style="color:red;">Could not load recipes.json. Please ensure recipes.json is uploaded to your GitHub repository.</p>';
-      });
+    let currentCategory = 'All';
+    let activeRecipeId = recipes.id;
+    let favorites = JSON.parse(localStorage.getItem('baking_favs') || '[]');
 
     function setCategory(cat, btn) {
       currentCategory = cat;
@@ -336,7 +580,7 @@
         </div>
       `).join('');
 
-      const active = recipes.find(r => r.id === activeRecipeId);
+      const active = recipes.find(r => r.id === activeRecipeId) || filtered;
       if(active) {
         detail.innerHTML = `
           <div class="recipe-header">
@@ -360,6 +604,8 @@
             </div>
           `).join('') : ''}
         `;
+      } else {
+        detail.innerHTML = '<p style="color:#777;">No matching recipes found.</p>';
       }
     }
 
@@ -371,6 +617,9 @@
     function filterRecipes() {
       render();
     }
+
+    // Initial load
+    render();
   </script>
 </body>
 </html>
