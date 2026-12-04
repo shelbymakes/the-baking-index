@@ -102,7 +102,6 @@
       overflow: hidden;
     }
 
-    /* Sidebar Pane: Expanded width & tall scroll area with standard tile sizes */
     .sidebar {
       width: 380px;
       border-right: 2px solid #EAD8C8;
@@ -160,7 +159,6 @@
       color: #E85D35;
     }
 
-    /* Recipe Detail Window */
     .detail-view {
       flex: 1;
       overflow-y: auto;
@@ -275,9 +273,7 @@
 
   <div class="app-layout">
     <div class="sidebar" id="sidebar"></div>
-    <div class="detail-view" id="detailView">
-      <p style="color:#777; font-size: 1.1rem;">Select a recipe from the sidebar to view details.</p>
-    </div>
+    <div class="detail-view" id="detailView"></div>
   </div>
 
   <script>
@@ -294,15 +290,15 @@
           "425mL warm water (85%)",
           "7g instant yeast (1.5%)",
           "10g fine sea salt (2%)",
-          "30mL extra virgin olive oil (plus extra for pan)",
-          "Flaky sea salt & fresh rosemary for topping"
+          "30mL extra virgin olive oil",
+          "Flaky sea salt & fresh rosemary"
         ],
         steps: [
           "In a bowl, mix 425mL warm water and 7g instant yeast together and set aside for 5 minutes until bubbling.",
-          "Weigh out 500g bread flour and 10g salt in a large bowl. Combine with the 425mL activated yeast liquid and 30mL olive oil.",
+          "Weigh out 500g bread flour and 10g salt in a large bowl. Combine with 425mL yeast liquid and 30mL olive oil.",
           "Mix to develop gluten strands until a wet, sticky dough forms, then let sit for 10–15 minutes.",
-          "Place in a well-oiled baking pan (30x20cm) and let rise, covered, for at least 1 hour (longer is better!).",
-          "Generously cover the dough in olive oil, dimple deeply with your fingertips, and add flaky sea salt and rosemary toppings.",
+          "Place in a well-oiled baking pan (30x20cm) and let rise, covered, for at least 1 hour.",
+          "Generously cover dough in olive oil, dimple deeply with fingertips, and add flaky sea salt and fresh rosemary.",
           "Bake at 220°C for 20–30 minutes until golden brown and crisp."
         ]
       },
@@ -326,7 +322,7 @@
         ],
         steps: [
           "In a food processor, blend 100g pistachios and 220g sugar together until finely ground.",
-          "Add the nut and sugar mixture to 250g flour, 2.5 tsp baking powder, and 0.5 tsp salt in a mixing bowl.",
+          "Add nut and sugar mixture to 250g flour, 2.5 tsp baking powder, and 0.5 tsp salt in a mixing bowl.",
           "In a separate jug, mix wet ingredients: 280mL soy milk, 4 tsp vinegar, 120mL olive oil, and 1 tbsp vanilla.",
           "Combine wet and dry ingredients. Mix just until smooth—do not overmix.",
           "Divide batter evenly into 3x 15cm parchment-lined tins and bake at 175°C for 20–25 minutes.",
@@ -380,7 +376,7 @@
         steps: [
           "Curdle 210mL soy milk with 1.5 tbsp white vinegar and set aside for 5 minutes.",
           "Sift dry ingredients: 250g flour, 175g sugar, 1 tsp baking powder, 0.5 tsp baking soda, 0.5 tsp salt, and 1 tbsp sumac.",
-          "Whisk 40g oil and 30g melted butter into the curdled milk, then gently combine with dry ingredients.",
+          "Whisk 40g oil and 30g melted butter into curdled milk, then gently combine with dry ingredients.",
           "Pour into prepared baking tins and bake at 180°C for 25–30 minutes."
         ]
       },
@@ -398,9 +394,9 @@
         ],
         steps: [
           "Combine 150g aquafaba and 250g sugar in a heatproof bowl over a saucepan of simmering water.",
-          "Whisk constantly until the sugar granules are completely dissolved.",
+          "Whisk constantly until sugar granules are completely dissolved.",
           "Transfer to a stand mixer and whip on high speed until stiff, glossy peaks form and the bowl cools completely.",
-          "Switch to the paddle attachment. Gradually add 275g room temperature cubed vegan butter, beating until smooth and silky."
+          "Switch to paddle attachment. Gradually add 275g room temperature cubed vegan butter, beating until smooth and silky."
         ]
       },
       {
@@ -422,7 +418,7 @@
           "In a bowl, whisk 60g sugar and 50g cornstarch together.",
           "Reheat tea-infused milk and gradually pour into sugar/cornstarch mixture while whisking to temper.",
           "Return to saucepan and cook over medium heat, whisking constantly until thick and bubbling.",
-          "Remove from heat, whisk in 120g vegan butter, and press plastic wrap directly onto the surface to chill."
+          "Remove from heat, whisk in 120g vegan butter, and press plastic wrap directly onto surface to chill."
         ]
       },
       {
@@ -508,7 +504,7 @@
         steps: [
           "Heat 240mL plant cream until simmering, then pour directly over 560g chopped dark chocolate. Let sit 2 minutes.",
           "Stir gently until smooth and glossy. Fold in 60g pistachio paste and a pinch of salt.",
-          "Press plastic wrap onto the surface and chill for 2–3 hours until firm.",
+          "Press plastic wrap onto surface and chill for 2–3 hours until firm.",
           "Scoop ~2cm balls, roll between palms, and roll in 150g crushed pistachios."
         ]
       },
@@ -533,6 +529,300 @@
           "Boil undisturbed until candy thermometer reaches 113°C–114°C.",
           "Remove from heat. Drop 110g cubed butter, 250g peanut butter, 2 tsp vanilla, and 0.5 tsp salt on top—DO NOT STIR. Cool untouched to 43°C (35 mins).",
           "Beat vigorously for 3–5 minutes until thick and matte. Press into a lined 20x20cm pan and sprinkle with flaky sea salt."
+        ]
+      },
+      {
+        id: "london-fog-truffles",
+        title: "London Fog Truffles (Earl Grey & Lavender)",
+        category: "Confectionery & Treats",
+        prepTime: "20 mins + chilling",
+        bakeTemp: "N/A",
+        yield: "75–80 truffles",
+        ingredients: [
+          "560g dark chocolate (50%-74%), finely chopped",
+          "280mL Flora Professional Plant Cream",
+          "4 bags Earl Grey tea (or 4 tbsp loose leaf)",
+          "1 tsp dried culinary lavender buds",
+          "Unsweetened cocoa powder (for rolling)"
+        ],
+        steps: [
+          "Heat 280mL plant cream in a saucepan until simmering, then turn off heat.",
+          "Steep 4 Earl Grey tea bags and 1 tsp lavender buds in warm cream for 5 minutes, covered.",
+          "Strain cream through a fine mesh sieve directly over 560g finely chopped dark chocolate.",
+          "Let sit for 2 minutes, then stir smoothly from center outward until glossy.",
+          "Chill for 2–3 hours until firm, scoop into 2cm balls, and roll in cocoa powder."
+        ]
+      },
+      {
+        id: "oreo-sea-salt-balls",
+        title: "Dark Chocolate Sea Salt Oreo Balls",
+        category: "Confectionery & Treats",
+        prepTime: "25 mins + freezing",
+        bakeTemp: "N/A",
+        yield: "75–80 balls",
+        ingredients: [
+          "460g–500g (3 rolls) vegan Oreo or Neo cookies",
+          "300g–350g Violife Creamy Professional vegan cream cheese",
+          "600g dark chocolate (for dipping)",
+          "1 tbsp refined coconut oil",
+          "Flaky sea salt (for topping)"
+        ],
+        steps: [
+          "Blitz 460g Oreo cookies in a food processor into fine crumbs.",
+          "Pulse in 300g–350g vegan cream cheese until a thick, cohesive dough forms.",
+          "Scoop into 2cm balls and freeze solid on parchment paper for 1–2 hours.",
+          "Melt 600g dark chocolate with 1 tbsp coconut oil, dip frozen balls, and top immediately with flaky sea salt."
+        ]
+      },
+      {
+        id: "rosemary-toffee-bark",
+        title: "Rosemary Sea Salt Toffee Bark",
+        category: "Confectionery & Treats",
+        prepTime: "30 mins",
+        bakeTemp: "120°C (stovetop toffee stage)",
+        yield: "80 bark shards",
+        ingredients: [
+          "480mL Flora Professional Plant Cream",
+          "4–6 sprigs fresh rosemary",
+          "400g granulated white sugar",
+          "240g light corn syrup",
+          "2 tsp pure molasses",
+          "110g Violife Vioblock, cubed",
+          "2 tsp vanilla extract",
+          "Flaky sea salt for topping"
+        ],
+        steps: [
+          "Simmer 480mL plant cream with rosemary sprigs for 5 minutes; remove sprigs.",
+          "Combine infused cream, 400g sugar, 240g corn syrup, 2 tsp molasses, and 110g Vioblock in a heavy pot.",
+          "Boil without stirring until candy thermometer reaches 120°C–122°C for crisp toffee.",
+          "Remove from heat, stir in 2 tsp vanilla, pour into parchment-lined 26x26cm pan, and sprinkle with flaky sea salt.",
+          "Cool completely until hard, then snap into rustic bite-sized shards."
+        ]
+      },
+      {
+        id: "salted-maple-latte-fudge",
+        title: "Salted Maple Latte Fudge",
+        category: "Confectionery & Treats",
+        prepTime: "20 mins",
+        bakeTemp: "N/A",
+        yield: "80 squares",
+        ingredients: [
+          "240mL Flora Professional Plant Cream",
+          "4 tbsp instant espresso powder",
+          "600g granulated sugar",
+          "2 tbsp pure molasses",
+          "120mL (160g) pure maple syrup",
+          "110g Violife Vioblock (cubed)",
+          "2 tsp vanilla extract",
+          "Flaky sea salt for topping"
+        ],
+        steps: [
+          "Dissolve 4 tbsp instant espresso into 240mL plant cream.",
+          "Pour into pot with 600g sugar, 2 tbsp molasses, and 120mL maple syrup. Bring to boil, then stop stirring.",
+          "Boil undisturbed to 117°C–118°C.",
+          "Remove from heat, drop 110g cubed Vioblock and 2 tsp vanilla on top without stirring, and cool to 43°C (35 mins).",
+          "Beat vigorously for 5–8 minutes until matte, press into lined 20x20cm pan, and top with flaky sea salt."
+        ]
+      },
+      {
+        id: "candied-orange-peels",
+        title: "Dark Chocolate Candied Orange Peels",
+        category: "Confectionery & Treats",
+        prepTime: "1 hr + drying overnight",
+        bakeTemp: "N/A",
+        yield: "80–90 strips",
+        ingredients: [
+          "6 large organic oranges (skins only)",
+          "800g granulated sugar (600g for syrup, 200g for coating)",
+          "500mL water",
+          "300g dark chocolate (for dipping)"
+        ],
+        steps: [
+          "Peel orange skins and slice into 6mm wide strips.",
+          "Blanch strips in cold water, bring to boil for 2 minutes, drain, and repeat 3 times.",
+          "Simmer 600g sugar and 500mL water with drained peels for 45–60 minutes until translucent.",
+          "Toss warm peels in 200g sugar and dry on wire rack overnight.",
+          "Melt 300g dark chocolate and dip strips halfway."
+        ]
+      },
+      {
+        id: "spiced-almonds",
+        title: "Candied Speculaas Spiced Almonds",
+        category: "Confectionery & Treats",
+        prepTime: "20 mins",
+        bakeTemp: "N/A",
+        yield: "1.3 kg crunch mix",
+        ingredients: [
+          "1 kg raw unroasted whole almonds",
+          "400g granulated sugar",
+          "240mL water",
+          "2 tbsp Speculaaskruiden spice mix",
+          "1 tbsp ground cinnamon",
+          "1 tsp fine sea salt",
+          "2 tsp vanilla extract"
+        ],
+        steps: [
+          "Boil 400g sugar, 240mL water, 2 tbsp speculaaskruiden, 1 tbsp cinnamon, and 1 tsp salt in a wide skillet.",
+          "Stir in 1 kg raw almonds and 2 tsp vanilla; cook while stirring constantly until syrup thickens (8–10 mins).",
+          "Continue stirring over heat as sugar crystallizes into a sandy glaze around almonds.",
+          "Spread in a single layer on parchment-lined trays to cool completely."
+        ]
+      },
+      {
+        id: "peppery-gingerbread",
+        title: "Peppery Diamond Gingerbread Cookies",
+        category: "Confectionery & Treats",
+        prepTime: "25 mins + chilling",
+        bakeTemp: "175°C",
+        yield: "80–100 cookies",
+        ingredients: [
+          "550g all-purpose flour",
+          "0.5 tsp baking soda",
+          "220g vegan butter (softened)",
+          "200g sugar",
+          "3 tbsp pure molasses",
+          "80g light corn syrup",
+          "2 tsp ground ginger",
+          "2 tsp ground cinnamon",
+          "1 tsp ground cloves",
+          "0.5 tsp salt",
+          "Glaze: 225g powdered sugar, 3 tbsp plant milk, 0.5 tsp cracked black pepper"
+        ],
+        steps: [
+          "Cream 220g vegan butter, 200g sugar, 3 tbsp molasses, and 80g corn syrup until smooth.",
+          "Mix in 550g flour, 0.5 tsp soda, and spices until a firm dough forms; chill for 1 hour.",
+          "Roll to 5mm thickness and cut into 4–5cm pointy diamond shapes.",
+          "Bake at 175°C for 9–11 minutes.",
+          "Whisk 225g powdered sugar, milk, and black pepper into a thick glaze and pipe over cooled cookies."
+        ]
+      },
+      {
+        id: "choux-craquelin",
+        title: "Choux Pastry Rings with Craquelin & Basil Mascarpone",
+        category: "Sponges & Doughs",
+        prepTime: "45 mins",
+        bakeTemp: "190°C",
+        yield: "6 pastry rings (10cm)",
+        ingredients: [
+          "Craquelin: 50g vegan butter, 50g flour, 50g brown sugar",
+          "Choux: 150g vegan butter, 300mL water, 12g sugar, 1.25g salt, 175g flour, 275g vegan egg replacement",
+          "Basil Mascarpone: 500g pea-milk mascarpone, 250mL soy milk, 30g sugar, 25g cornstarch, 60g butter, 30g fresh basil",
+          "Toppings: 300g strawberries (macerated), 100g toasted pine nuts"
+        ],
+        steps: [
+          "Mix craquelin ingredients into a dough and roll to 3mm thickness; cut into rings.",
+          "Boil choux butter, water, sugar, and salt; stir in flour all at once off heat to form a dough ball.",
+          "Cook dough 1 minute over medium heat to dry out moisture.",
+          "Cool dough, slowly whisk in egg replacement until dough forms a V-shape ribbon.",
+          "Pipe 10cm rings, top with craquelin rings, and bake at 190°C for 40 minutes.",
+          "Fill cooled choux with toasted pine nuts, whipped basil mascarpone, and macerated strawberries."
+        ]
+      },
+      {
+        id: "vanilla-sheet-sponge",
+        title: "Master Vegan Vanilla Sheet Sponge",
+        category: "Sponges & Doughs",
+        prepTime: "15 mins",
+        bakeTemp: "175°C",
+        yield: "Two 40x30cm patisserie sheets",
+        ingredients: [
+          "420mL unsweetened soy or oat milk",
+          "1 tbsp apple cider vinegar",
+          "80g neutral oil",
+          "60g vegan butter (melted & cooled)",
+          "1 tbsp vanilla extract",
+          "500g plain flour",
+          "350g granulated sugar",
+          "2 tsp baking powder",
+          "1 tsp baking soda",
+          "1 tsp fine salt"
+        ],
+        steps: [
+          "Curdle 420mL plant milk with 1 tbsp vinegar for 5 minutes.",
+          "Whisk in 80g oil, 60g melted butter, and 1 tbsp vanilla.",
+          "Sift in 500g flour, 350g sugar, 2 tsp baking powder, 1 tsp soda, and 1 tsp salt; whisk until lump-free.",
+          "Divide batter between two 40x30cm lined trays (~770g per tray).",
+          "Bake at 175°C for 14–16 minutes until springy and pale golden."
+        ]
+      },
+      {
+        id: "master-ermine-base",
+        title: "Master Vegan Ermine Buttercream Base",
+        category: "Buttercreams & Frostings",
+        prepTime: "25 mins",
+        bakeTemp: "N/A",
+        yield: "850g plain base",
+        ingredients: [
+          "Roux: 400mL soy milk, 55g plain flour, 200g sugar, pinch salt",
+          "Butter Base: 250g block vegan butter (room temp), 2 tsp vanilla extract"
+        ],
+        steps: [
+          "Whisk 400mL soy milk, 55g flour, 200g sugar, and salt in a pan over medium heat until thick like pudding.",
+          "Boil 1 minute while whisking, scrape onto a plate, press plastic wrap on top, and cool to room temp.",
+          "Beat 250g vegan butter for 3–4 minutes until pale and fluffy.",
+          "Add cooled roux 1 tbsp at a time while beating until silky, then beat in 2 tsp vanilla."
+        ]
+      },
+      {
+        id: "orange-cranberry-jam",
+        title: "Agar Orange Cranberry Jam",
+        category: "Jams & Preserves",
+        prepTime: "10 mins",
+        bakeTemp: "N/A",
+        yield: "200g jam",
+        ingredients: [
+          "125g dried cranberries",
+          "120mL orange juice",
+          "25g granulated sugar",
+          "Fresh orange zest",
+          "0.7g (1/3 tsp) agar agar powder"
+        ],
+        steps: [
+          "Combine 125g dried cranberries, 120mL orange juice, 25g sugar, zest, and 0.7g agar powder in a saucepan.",
+          "Boil at a full rolling boil for 1–2 minutes.",
+          "Mash lightly with a fork and chill in a shallow bowl until set."
+        ]
+      },
+      {
+        id: "pumpkin-ganache",
+        title: "White Chocolate Pumpkin Ganache",
+        category: "Buttercreams & Frostings",
+        prepTime: "15 mins",
+        bakeTemp: "N/A",
+        yield: "400g ganache",
+        ingredients: [
+          "250mL oat cooking cream (divided: 100mL + 150mL)",
+          "100g vegan white chocolate",
+          "40g brown sugar",
+          "50g pumpkin puree",
+          "2g cinnamon",
+          "1g nutmeg",
+          "2g ginger powder",
+          "1g ground allspice",
+          "1g ground cloves"
+        ],
+        steps: [
+          "Melt 100mL oat cream, 100g white chocolate, and 40g brown sugar over low heat until smooth.",
+          "Remove from heat and stir in remaining 150mL oat cream, 50g pumpkin puree, and spices.",
+          "Blend with an immersion blender until emulsified and smooth, then chill."
+        ]
+      },
+      {
+        id: "pizza-cheeses-pesto",
+        title: "Artisanal Vegan Pizza Toppings (Pesto, Ricotta & Mozzarella)",
+        category: "Confectionery & Treats",
+        prepTime: "20 mins",
+        bakeTemp: "N/A",
+        yield: "Toppings for 2 pizzas",
+        ingredients: [
+          "Pistachio Pesto: 160g shelled pistachios, 40g fresh basil, 60g vegan parmesan, 6 garlic cloves, 30mL lemon juice, 200mL olive oil",
+          "Cashew Ricotta: 150g cashewnoten, 50mL oat cream, 15mL lemon juice, 1 garlic clove",
+          "Stovetop Mozzarella: 160mL pea milk, 24g tapioca flour, 12g cornstarch, 10g nutritional yeast, 3g salt"
+        ],
+        steps: [
+          "Blend pesto ingredients in a food processor, keeping texture coarse.",
+          "Blend cashew ricotta ingredients until smooth and creamy.",
+          "Whisk mozzarella ingredients cold in a bowl—it will thicken into stretchy cheese when heated in the oven."
         ]
       }
     ];
@@ -580,7 +870,12 @@
         </div>
       `).join('');
 
-      const active = recipes.find(r => r.id === activeRecipeId) || filtered[0];
+      let active = recipes.find(r => r.id === activeRecipeId);
+      if(!active || !filtered.some(f => f.id === active.id)) {
+        active = filtered[0];
+        if(active) activeRecipeId = active.id;
+      }
+
       if(active) {
         detail.innerHTML = `
           <div class="recipe-header">
@@ -605,7 +900,7 @@
           `).join('') : ''}
         `;
       } else {
-        detail.innerHTML = '<p style="color:#777;">No matching recipes found.</p>';
+        detail.innerHTML = '<p style="color:#777; font-size: 1.1rem;">No matching recipes found.</p>';
       }
     }
 
@@ -618,7 +913,6 @@
       render();
     }
 
-    // Initial load
     render();
   </script>
 </body>
