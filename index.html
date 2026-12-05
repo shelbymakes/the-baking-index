@@ -3,917 +3,3215 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Baking Index</title>
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="canopy">
+  <title>The Baking Index — Metric Recipe Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-cream: #FBF3EA;
-      --card-bg: #FFFFFF;
-      --text-plum: #4A153B;
-      --accent-pink: #F8A8B8;
-      --accent-green: #CBD542;
-      --border-radius: 12px;
+      color-scheme: light;
+
+      /* Palette: Soft Cream, Pastel Pink, Bright Olive Green, Deep Plum */
+      --background: #FBF3EA;
+      --surface-container-low: #F5E9DB;
+      --surface-container: #EDE0CF;
+      --surface-container-high: #E3D2BE;
+
+      /* Ink */
+      --on-surface: #4A153B;
+      --on-surface-variant: #6B3A5C;
+
+      /* Lines */
+      --outline: #4A153B;
+      --outline-variant: #DFC8CF;
+
+      /* Brand & Accents */
+      --primary: #4A153B;
+      --primary-hover: #621F4F;
+      --on-primary: #FBF3EA;
+      --primary-container: #F8A8B8;
+      --on-primary-container: #4A153B;
+
+      --pink-soft: #FCE1E7;
+      --pink-border: #E58C9E;
+
+      --olive: #CBD542;
+      --olive-soft: #EFF4B8;
+      --olive-ink: #4A153B;
+      --olive-text-on-cream: #565E0D;
+
+      --secondary: #6B3A5C;
+      --tertiary: #565E0D;
+      --tertiary-container: #CBD542;
+      --on-tertiary-container: #4A153B;
+
+      --positive: #CBD542;
+      --warning: #F8A8B8;
+      --error: #9B1B30;
+      --on-error: #FBF3EA;
+      --focus: #4A153B;
+
+      /* Data series */
+      --data-1: #4A153B;
+      --data-2: #CBD542;
+      --data-3: #F8A8B8;
+      --data-4: #6B3A5C;
+      --data-context: #DFC8CF;
+
+      /* Fonts (Canopy editorial serif + friendly sans + monospace metric voice) */
+      --font-headline: 'Literata', Georgia, serif;
+      --font-body: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'Geist Mono', ui-monospace, monospace;
+
+      /* Type scale (Dashboard / Index form) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.65rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded-sm: 0.375rem;
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Effects */
+      --shadow-soft: 0 4px 18px rgb(74 21 59 / 0.06);
+      --shadow-soft-hover: 0 8px 26px rgb(74 21 59 / 0.10);
+      --border-soft: 1px solid var(--outline-variant);
+      --border-plum: 1.5px solid var(--primary);
+      --focus-ring: 0 0 0 3px var(--olive);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 380ms;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-cream);
-      color: var(--text-plum);
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: var(--space-lg);
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
+      gap: var(--space-lg);
     }
 
-    header {
-      background: var(--text-plum);
-      color: var(--bg-cream);
-      padding: 18px 28px;
+    /* Header */
+    .site-header {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg) var(--space-xl);
+      border: var(--border-soft);
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
+      align-items: flex-end;
       justify-content: space-between;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      gap: var(--space-lg);
+      position: static !important;
     }
 
-    header h1 {
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
-    .tagline {
-      font-size: 0.85rem;
-      opacity: 0.9;
-      background: rgba(255,255,255,0.15);
-      padding: 4px 12px;
-      border-radius: 20px;
-    }
-
-    .search-filter-bar {
-      padding: 14px 28px;
-      background: #F3E5D8;
+    .brand-block {
       display: flex;
-      gap: 10px;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-width: 62ch;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--olive-ink);
+      background: var(--olive);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+      align-self: flex-start;
+    }
+
+    .site-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      margin: 0;
+      color: var(--primary);
+    }
+
+    .site-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 58ch;
+    }
+
+    .header-actions {
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
-      border-bottom: 2px solid var(--accent-pink);
+      gap: var(--space-sm);
     }
 
-    .search-input {
-      padding: 9px 16px;
-      border-radius: 20px;
-      border: 1px solid #D6C2B0;
-      width: 240px;
-      font-size: 0.9rem;
-      outline: none;
-      background: white;
-      color: var(--text-plum);
-    }
-    .search-input:focus {
-      border-color: var(--text-plum);
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--pink-soft);
+      color: var(--primary);
+      border: 1px solid var(--pink-border);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      min-height: 36px;
     }
 
-    .filter-btn {
-      padding: 7px 16px;
-      border-radius: 18px;
-      border: none;
-      background: #FFFFFF;
-      color: var(--text-plum);
-      cursor: pointer;
+    .stat-pill strong {
+      font-weight: 600;
+    }
+
+    .mobile-toggles {
+      display: none;
+      gap: var(--space-sm);
+      width: 100%;
+    }
+
+    .toggle-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-plum);
+      background: var(--background);
+      color: var(--primary);
       font-weight: 700;
-      font-size: 0.85rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-      transition: all 0.2s ease;
+      font-size: var(--body-size);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
     }
 
-    .filter-btn:hover {
-      background: var(--accent-pink);
+    .toggle-btn[aria-expanded="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
     }
 
-    .filter-btn.active {
-      background: var(--accent-green);
-      color: var(--text-plum);
-    }
-
-    .app-layout {
+    /* Category Filter Strip */
+    .category-bar {
       display: flex;
-      flex: 1;
-      overflow: hidden;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
     }
 
+    .cat-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--border-soft);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .cat-btn:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .cat-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .cat-count {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: var(--rounded-full);
+      background: var(--olive);
+      color: var(--olive-ink);
+      font-weight: 600;
+    }
+
+    .cat-btn:not(.is-active) .cat-count {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .workspace-grid * { min-width: 0; }
+
+    /* Sidebar */
     .sidebar {
-      width: 380px;
-      border-right: 2px solid #EAD8C8;
-      overflow-y: auto;
-      padding: 20px 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      background: var(--bg-cream);
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      border: var(--border-soft);
+      box-shadow: var(--shadow-soft);
     }
 
-    .recipe-card {
-      background: var(--card-bg);
-      padding: 14px 18px;
-      border-radius: var(--border-radius);
+    .search-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .search-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--background);
+      border: var(--border-plum);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-sm);
+      min-height: 44px;
+    }
+
+    .search-input-wrap input {
+      border: 0;
+      background: transparent;
+      width: 100%;
+      padding: var(--space-sm) var(--space-xs);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      outline: none;
+    }
+
+    .search-clear-btn {
+      border: 0;
+      background: var(--surface-container);
+      color: var(--primary);
+      border-radius: var(--rounded-full);
+      width: 28px;
+      height: 28px;
       cursor: pointer;
-      border: 2px solid transparent;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .search-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding-top: var(--space-xs);
     }
 
-    .recipe-card.active {
-      border-color: var(--accent-pink);
-      background: #FFFDFB;
-      box-shadow: 0 4px 12px rgba(248, 168, 184, 0.3);
-    }
-
-    .recipe-card:hover {
-      border-color: var(--accent-green);
-    }
-
-    .card-title {
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: var(--text-plum);
-    }
-
-    .card-meta {
-      font-size: 0.8rem;
-      color: #7A556E;
-      margin-top: 4px;
-    }
-
-    .fav-star {
-      cursor: pointer;
-      font-size: 1.3rem;
-      color: #DDD;
-      transition: color 0.2s ease;
-    }
-
-    .fav-star.starred {
-      color: #E85D35;
-    }
-
-    .detail-view {
-      flex: 1;
-      overflow-y: auto;
-      padding: 32px 48px;
-      background: #FFFFFF;
-    }
-
-    .recipe-header {
-      border-bottom: 2px solid var(--bg-cream);
-      padding-bottom: 18px;
-      margin-bottom: 24px;
-    }
-
-    .category-badge {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 14px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text-plum);
-      background: var(--accent-pink);
-      margin-bottom: 10px;
-    }
-
-    .recipe-header h2 {
-      font-size: 1.8rem;
-      color: var(--text-plum);
-      font-weight: 800;
-    }
-
-    .meta-grid {
+    .recipe-list {
       display: flex;
-      gap: 24px;
-      font-size: 0.9rem;
-      color: #666;
-      margin-top: 10px;
-      font-weight: 500;
+      flex-direction: column;
+      gap: var(--space-sm);
+      max-height: 68vh;
+      overflow-y: auto;
+      padding-right: 2px;
     }
 
-    .section-title {
-      font-size: 1.2rem;
-      font-weight: 800;
-      margin: 24px 0 12px 0;
-      color: var(--text-plum);
+    .recipe-item-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .recipe-item-btn:hover {
+      background: var(--pink-soft);
+      transform: translateY(-1px);
+    }
+
+    .recipe-item-btn.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-plum);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .recipe-item-top {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: var(--space-sm);
     }
 
-    .ingredients-list {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 10px;
-      background: var(--bg-cream);
-      padding: 18px 20px;
-      border-radius: var(--border-radius);
-      border: 1px solid #EAD8C8;
-    }
-
-    .ingredients-list li {
-      font-size: 0.95rem;
+    .recipe-item-cat {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
       font-weight: 600;
-      color: var(--text-plum);
+    }
+
+    .recipe-item-btn.is-selected .recipe-item-cat {
+      color: var(--primary);
+    }
+
+    .recipe-item-fav {
+      font-size: 0.9rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .recipe-item-title {
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--primary);
+    }
+
+    .recipe-item-meta {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .empty-list-state {
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Recipe Detail Panel */
+    .recipe-detail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .hero-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      border: var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      border-top: 6px solid var(--primary-container);
+    }
+
+    .hero-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--rounded-full);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .badge-olive {
+      background: var(--olive);
+      color: var(--olive-ink);
+    }
+
+    .badge-pink {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .badge-plum {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .badge-neutral {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-plum);
+      background: var(--background);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover {
+      background: var(--pink-soft);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-fav.is-active {
+      background: var(--olive);
+      color: var(--olive-ink);
+      border-color: var(--primary);
+    }
+
+    .recipe-title {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.25rem + 1vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--primary);
+    }
+
+    .recipe-summary {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: 1rem;
+    }
+
+    /* Specs Grid */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .spec-tile {
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .spec-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .spec-val {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface-container);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin-top: var(--space-xs);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--olive);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Sections */
+    .section-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      border: var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .section-card.is-pink-highlight {
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--border-soft);
+      padding-bottom: var(--space-sm);
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0;
+      color: var(--primary);
+    }
+
+    .scaler-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--background);
+      padding: 3px;
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+    }
+
+    .scaler-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding: 0 var(--space-xs);
+    }
+
+    .scale-btn {
+      min-height: 36px;
+      min-width: 44px;
+      padding: 0 var(--space-sm);
+      border: 0;
+      border-radius: var(--rounded-sm);
+      background: transparent;
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .scale-btn.is-active {
+      background: var(--olive);
+      color: var(--olive-ink);
+    }
+
+    /* Metric Ingredient Breakdown Grid */
+    .ingredient-groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .ing-group-card {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      border: var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .ing-group-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      background: var(--pink-soft);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+      margin: 0;
+    }
+
+    .ing-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ing-row {
+      display: grid;
+      grid-template-columns: minmax(92px, auto) 1fr;
+      gap: var(--space-sm);
+      align-items: baseline;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+      border-bottom: 1px dashed var(--outline-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .ing-row:last-child {
+      border-bottom: 0;
+    }
+
+    .ing-row:hover {
+      background: var(--surface-container-low);
+    }
+
+    .ing-row.is-prepped {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+
+    .ing-metric {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .ing-name {
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    /* Interactive Method Steps */
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
     }
 
     .step-item {
-      display: flex;
-      gap: 14px;
-      margin-bottom: 14px;
-      background: #FAF6F0;
-      padding: 14px 18px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      color: #333;
-      border-left: 4px solid var(--accent-pink);
-    }
-
-    .step-item input[type="checkbox"] {
-      margin-top: 4px;
-      width: 18px;
-      height: 18px;
-      accent-color: var(--text-plum);
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--space-md);
+      align-items: start;
       cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
     }
 
-    @media (max-width: 768px) {
-      .app-layout { flex-direction: column; }
-      .sidebar { width: 100%; height: 260px; }
-      .detail-view { padding: 20px; }
+    .step-item:hover {
+      background: var(--pink-soft);
+    }
+
+    .step-item.is-done {
+      background: var(--olive-soft);
+      border-color: var(--olive);
+    }
+
+    .step-check-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: 2px;
+    }
+
+    .step-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .step-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--primary);
+      color: var(--on-primary);
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-item.is-done .step-num {
+      background: var(--olive);
+      color: var(--olive-ink);
+    }
+
+    .step-text {
+      margin: 0;
+      font-size: 0.96875rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      max-width: 68ch;
+    }
+
+    .step-item.is-done .step-text {
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+
+    /* Reference Tables inside Notes */
+    .ref-table-wrap {
+      overflow-x: auto;
+      background: var(--background);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .ref-table th {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1.5px solid var(--primary);
+    }
+
+    .ref-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-soft);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+
+    .ref-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .notes-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-width: 70ch;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--border-soft);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    .feedback-toast {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--olive);
+      color: var(--olive-ink);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+      font-weight: 600;
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 860px) {
+      .app-shell {
+        padding: var(--space-md);
+      }
+
+      .site-header {
+        padding: var(--space-md);
+      }
+
+      .mobile-toggles {
+        display: flex;
+      }
+
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .sidebar.is-search-open,
+      .sidebar.is-list-open {
+        display: flex;
+      }
+
+      .sidebar:not(.is-search-open) .search-panel {
+        display: none;
+      }
+
+      .sidebar:not(.is-list-open):not(.has-search-results) .recipe-list {
+        display: none;
+      }
+
+      .hero-card,
+      .section-card {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+
+      .category-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: var(--space-xs);
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .cat-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+
+      .ing-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
 <body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="brand-block">
+        <span class="kicker">100% Metric Patisserie &amp; Confectionery Ledger</span>
+        <h1 class="site-title">The Baking Index</h1>
+        <p class="site-subtitle">All verified metric recipes from your baking notebooks—searchable by title or ingredient, scalable by batch size, with interactive kitchen step checklists.</p>
+      </div>
 
-  <header>
-    <h1>The Baking Index</h1>
-    <span class="tagline">Metric Components & Standalone Recipes</span>
-  </header>
+      <div class="header-actions">
+        <div class="stat-pill" id="total-count-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span><strong id="kpi-total">37</strong> Recipes</span>
+        </div>
+        <div class="stat-pill" id="fav-count-pill">
+          <span aria-hidden="true">★</span>
+          <span><strong id="kpi-favs">0</strong> Saved</span>
+        </div>
+      </div>
 
-  <div class="search-filter-bar">
-    <input type="text" id="searchInput" class="search-input" placeholder="Search ingredients or recipes..." oninput="filterRecipes()">
-    <button class="filter-btn active" onclick="setCategory('All', this)">All</button>
-    <button class="filter-btn" onclick="setCategory('Sponges & Doughs', this)">Sponges & Doughs</button>
-    <button class="filter-btn" onclick="setCategory('Buttercreams & Frostings', this)">Buttercreams & Frostings</button>
-    <button class="filter-btn" onclick="setCategory('Custards & Creams', this)">Custards & Creams</button>
-    <button class="filter-btn" onclick="setCategory('Jams & Preserves', this)">Jams & Preserves</button>
-    <button class="filter-btn" onclick="setCategory('Confectionery & Treats', this)">Confectionery</button>
-    <button class="filter-btn" onclick="setCategory('Favorites', this)">★ Favorites</button>
+      <div class="mobile-toggles">
+        <button type="button" class="toggle-btn" id="toggle-search-btn" aria-expanded="false" aria-controls="recipe-sidebar" onclick="toggleMobileSearch()">🔍 Search</button>
+        <button type="button" class="toggle-btn" id="toggle-sidebar-btn" aria-expanded="false" aria-controls="recipe-sidebar" onclick="toggleMobileSidebar()">📖 Recipes</button>
+      </div>
+    </header>
+
+    <nav class="category-bar" id="category-bar" aria-label="Recipe categories"></nav>
+
+    <div class="workspace-grid">
+      <aside class="sidebar" id="recipe-sidebar" aria-label="Recipe index">
+        <div class="search-panel" id="search-panel">
+          <label class="search-label" for="recipe-search">Filter by recipe title or ingredient</label>
+          <div class="search-input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="recipe-search" placeholder="e.g. pistachio, ermine, ginger, agar…" oninput="handleSearchInput(this.value)">
+            <button type="button" class="search-clear-btn" id="clear-search-btn" onclick="clearSearch()" aria-label="Clear search" hidden>×</button>
+          </div>
+          <div class="search-meta">
+            <span id="results-summary">Showing 37 of 37 recipes</span>
+            <span id="active-cat-label">All</span>
+          </div>
+        </div>
+
+        <div class="recipe-list" id="recipe-list" role="listbox" aria-label="Recipes"></div>
+      </aside>
+
+      <main class="recipe-detail" id="recipe-detail" tabindex="-1"></main>
+    </div>
+
+    <footer class="site-footer">
+      <div>
+        <strong>The Baking Index</strong> • Compiled from Christmas Boxes 2026, Vegan Naked Layer Cake Guide, Spiced Apple Ginger Torte, Shelby Signature &amp; Showstopper Series, Beetroot Coconut Caramels, and Saved Biscotti Notes.
+      </div>
+      <div>
+        Note: Image-only notebook attachments (<code>Focaccia (1).png</code> and screenshots <code>10728.png</code>–<code>11312.png</code>) had no attached text/weights in the export and are excluded to keep all metric ratios 100% verified.
+      </div>
+    </footer>
   </div>
 
-  <div class="app-layout">
-    <div class="sidebar" id="sidebar"></div>
-    <div class="detail-view" id="detailView"></div>
-  </div>
-
+  <api-shim></api-shim>
   <script>
-    const recipes = [
+    const CATEGORIES = [
+      `All`,
+      `Sponges & Doughs`,
+      `Buttercreams & Frostings`,
+      `Custards & Creams`,
+      `Jams & Preserves`,
+      `Confectionery & Treats`,
+      `Savoury`,
+      `Drinks`,
+      `★ Favorites`
+    ];
+
+    const RECIPES = [
       {
-        id: "focaccia",
-        title: "Homemade Focaccia",
-        category: "Sponges & Doughs",
-        prepTime: "2 hrs (incl. proofing)",
-        bakeTemp: "220°C",
-        yield: "1 pan (30x20cm)",
-        ingredients: [
-          "500g bread flour (100%)",
-          "425mL warm water (85%)",
-          "7g instant yeast (1.5%)",
-          "10g fine sea salt (2%)",
-          "30mL extra virgin olive oil",
-          "Flaky sea salt & fresh rosemary"
+        id: `vanilla-sheet-sponge`,
+        title: `Doubled Vegan Vanilla Sheet Sponge`,
+        category: `Sponges & Doughs`,
+        source: `Vegan Naked Layer Cake Assortment`,
+        diet: `100% Vegan`,
+        yield: `Two 40 × 30 cm sheets (12 strips / 24 fingers)`,
+        temp: `175°C (fan)`,
+        time: `14–16 mins bake`,
+        summary: `Light, springy patisserie sheet sponge leavened with vinegar-curdled plant milk, baking powder, and baking soda for clean 3-layer naked cake striping.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Wet Ingredients`,
+            items: [
+              { qty: 420, unit: `ml`, name: `unsweetened soy or barista oat milk` },
+              { qty: 1, unit: `tbsp`, name: `apple cider or white vinegar` },
+              { qty: 80, unit: `g`, name: `neutral oil (sunflower or canola)` },
+              { qty: 60, unit: `g`, name: `vegan butter, melted & cooled` },
+              { qty: 1, unit: `tbsp`, name: `vanilla extract` }
+            ]
+          },
+          {
+            groupTitle: `Dry Ingredients`,
+            items: [
+              { qty: 500, unit: `g`, name: `all-purpose flour (tarwebloem)` },
+              { qty: 350, unit: `g`, name: `granulated sugar` },
+              { qty: 2, unit: `tsp`, name: `baking powder` },
+              { qty: 1, unit: `tsp`, name: `baking soda (zuiveringszout)` },
+              { qty: 1, unit: `tsp`, name: `fine salt` }
+            ]
+          }
         ],
         steps: [
-          "In a bowl, mix 425mL warm water and 7g instant yeast together and set aside for 5 minutes until bubbling.",
-          "Weigh out 500g bread flour and 10g salt in a large bowl. Combine with 425mL yeast liquid and 30mL olive oil.",
-          "Mix to develop gluten strands until a wet, sticky dough forms, then let sit for 10–15 minutes.",
-          "Place in a well-oiled baking pan (30x20cm) and let rise, covered, for at least 1 hour.",
-          "Generously cover dough in olive oil, dimple deeply with fingertips, and add flaky sea salt and fresh rosemary.",
-          "Bake at 220°C for 20–30 minutes until golden brown and crisp."
+          `Preheat oven to 175°C (fan / hetelucht) and line two 40 × 30 cm baking sheets with parchment paper.`,
+          `Stir 1 tbsp vinegar into the 420 ml plant milk and let sit 5 minutes until lightly curdled.`,
+          `Whisk the neutral oil, melted & cooled vegan butter, and vanilla extract into the curdled milk.`,
+          `Sift in the flour, sugar, baking powder, baking soda, and fine salt; whisk just until lump-free without overmixing.`,
+          `Divide batter evenly (~770 g per tray) onto the two prepared sheets and spread flat.`,
+          `Bake 14–16 minutes until pale golden and springy, swapping tray positions halfway through. Cool completely before slicing.`,
+          `Cut each cooled 40 × 30 cm sheet in half lengthwise, then into thirds crosswise to yield 6 strips per sheet (12 strips total, each 15 × 13.3 cm) for four 3-layer mini-loaves.`
+        ],
+        notes: [
+          `Trimming & Cutting Geometry: Chill assembled mini-loaves uncovered for 2 hours. Wipe a long serrated knife with a warm damp cloth between cuts, trim 5 mm off all four sides (14 × 12.5 × 4.5 cm), make 1 lengthwise cut (2 bars ~6.25 cm wide) and 2 crosswise cuts (3 sections ~4.6 cm wide) = 6 fingers per cake.`,
+          `Freshness Rule: Pack slices snugly in airtight containers (keep nut-free #1 & #4 separate from nut cakes #2 & #3). Take out of fridge 20–30 minutes before serving.`
         ]
       },
       {
-        id: "pistachio-cake",
-        title: "Pistachio Cake",
-        category: "Sponges & Doughs",
-        prepTime: "15 mins",
-        bakeTemp: "175°C",
-        yield: "3x 15cm (6\") cake tins",
-        ingredients: [
-          "100g shelled pistachios",
-          "220g granulated sugar",
-          "250g plain flour",
-          "2.5 tsp baking powder",
-          "0.5 tsp salt",
-          "280mL soy milk",
-          "4 tsp apple cider vinegar",
-          "120mL olive oil",
-          "1 tbsp vanilla extract"
+        id: `spiced-apple-frangipane-torte`,
+        title: `Spiced Apple & Fresh Ginger Torte + Almond Frangipane`,
+        category: `Sponges & Doughs`,
+        source: `Vegan Spiced Apple, Ginger & Almond Croissant Torte`,
+        diet: `100% Vegan`,
+        yield: `28 cm Springform (18–20 slices)`,
+        temp: `175°C (160°C fan)`,
+        time: `50–60 mins bake`,
+        summary: `Tall 28 cm celebration torte pairing a moist diced-apple and fresh-ginger sponge with a baked cinnamon-almond frangipane top layer.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Spiced Apple & Ginger Cake Base`,
+            items: [
+              { qty: 350, unit: `g`, name: `all-purpose flour (patentbloem)` },
+              { qty: 2.5, unit: `tsp`, name: `baking powder` },
+              { qty: 0.75, unit: `tsp`, name: `baking soda` },
+              { qty: 0.75, unit: `tsp`, name: `fine salt` },
+              { qty: 1, unit: `tbsp`, name: `ground cinnamon` },
+              { qty: 1.5, unit: `tsp`, name: `ground ginger` },
+              { qty: 0.5, unit: `tsp`, name: `ground nutmeg or cardamom` },
+              { qty: 250, unit: `g`, name: `white granulated sugar` },
+              { qty: 30, unit: `g`, name: `molasses (2 tbsp)` },
+              { qty: 140, unit: `ml`, name: `neutral vegetable oil (sunflower/canola)` },
+              { qty: 250, unit: `ml`, name: `unsweetened soy or oat milk` },
+              { qty: 1.5, unit: `tbsp`, name: `apple cider vinegar or lemon juice` },
+              { qty: 2, unit: `tbsp`, name: `finely grated fresh ginger (peeled)` },
+              { qty: 1.5, unit: `tsp`, name: `vanilla extract` },
+              { qty: 3, unit: `medium`, name: `firm tart apples (Elstar, Jonagold, or Granny Smith), peeled & diced 1 cm` },
+              { qty: 10, unit: `g`, name: `vegan butter (for greasing pan)` }
+            ]
+          },
+          {
+            groupTitle: `Cinnamon-Almond Frangipane Layer`,
+            items: [
+              { qty: 150, unit: `g`, name: `vegan block butter, softened` },
+              { qty: 140, unit: `g`, name: `white granulated sugar` },
+              { qty: 8, unit: `g`, name: `molasses (1.5 tsp)` },
+              { qty: 180, unit: `g`, name: `almond flour (amandelmeel)` },
+              { qty: 30, unit: `g`, name: `cornstarch (maïzena)` },
+              { qty: 0.75, unit: `tsp`, name: `baking powder` },
+              { qty: null, unit: `pinch`, name: `fine salt` },
+              { qty: 1.5, unit: `tsp`, name: `ground cinnamon` },
+              { qty: 0.75, unit: `tsp`, name: `almond extract (optional)` },
+              { qty: 60, unit: `ml`, name: `unsweetened soy or oat milk (4 tbsp)` }
+            ]
+          }
         ],
         steps: [
-          "In a food processor, blend 100g pistachios and 220g sugar together until finely ground.",
-          "Add nut and sugar mixture to 250g flour, 2.5 tsp baking powder, and 0.5 tsp salt in a mixing bowl.",
-          "In a separate jug, mix wet ingredients: 280mL soy milk, 4 tsp vinegar, 120mL olive oil, and 1 tbsp vanilla.",
-          "Combine wet and dry ingredients. Mix just until smooth—do not overmix.",
-          "Divide batter evenly into 3x 15cm parchment-lined tins and bake at 175°C for 20–25 minutes.",
-          "Cool in the tin for 15 minutes before turning out onto a wire rack."
+          `Preheat oven to 175°C (160°C fan). Grease a 28 cm springform pan with 10 g vegan butter, line the bottom with parchment, and collar the sides with parchment extending 4 cm above the rim.`,
+          `Whisk 250 ml soy milk and 1.5 tbsp vinegar together in a jug; let sit 5 minutes to curdle.`,
+          `Rub 250 g white sugar and 30 g molasses together until dark and sandy. Whisk in 140 ml oil, curdled milk, 2 tbsp grated fresh ginger, and 1.5 tsp vanilla until glossy.`,
+          `Whisk flour, baking powder, baking soda, salt, cinnamon, ground ginger, and nutmeg in a separate bowl; fold into wet ingredients until just combined, then gently fold in diced apples and spread evenly in the pan.`,
+          `Make the frangipane: beat 150 g softened vegan butter, 140 g sugar, and 8 g molasses for ~2 minutes until creamy. Mix in almond flour, cornstarch, baking powder, salt, cinnamon, almond extract, and 60 ml soy milk into a smooth spreadable paste.`,
+          `Spoon dollops of frangipane gently over the raw apple batter and smooth with an offset spatula.`,
+          `Bake at 175°C for 50–60 minutes (tent loosely with foil once golden) until deep golden and a skewer into the sponge emerges with moist crumbs.`,
+          `Cool in pan 15–20 minutes, unclip ring, peel off side parchment, cool completely on a rack, then re-collar cleanly before pouring on Vanilla-Ginger Custard.`
+        ],
+        notes: [
+          `Total vegan butter across the full torte assembly is 250 g exact (10 g pan + 150 g frangipane + 50 g custard + 30 g oat crown + extra).`,
+          `Serving Tip: Use a long serrated bread knife, sawing gently through the crunchy crown first before pressing straight down and pulling the blade out horizontally.`
         ]
       },
       {
-        id: "lemon-cake",
-        title: "Lemon Cake",
-        category: "Sponges & Doughs",
-        prepTime: "15 mins",
-        bakeTemp: "175°C",
-        yield: "1 loaf / sheet cake",
-        ingredients: [
-          "325g plain flour",
-          "25g cornstarch",
-          "220g sugar",
-          "11g baking powder",
-          "130g soy milk",
-          "50g fresh lemon juice",
-          "120g vegetable oil",
-          "1 tbsp vanilla extract",
-          "Zest of 1 fresh lemon"
+        id: `choux-craquelin-rings`,
+        title: `Choux Pastry Rings & Brown Sugar Craquelin`,
+        category: `Sponges & Doughs`,
+        source: `Shelby Signature Ep. 1 — Sweet Summer Pesto`,
+        diet: `Vegetarian (Eggs)`,
+        yield: `6 rings (10 cm diameter)`,
+        temp: `190°C`,
+        time: `40 mins bake`,
+        summary: `Crisp-topped choux rings baked under a 3 mm brown-sugar craquelin crust, designed to split and fill with basil mascarpone mousseline and strawberries.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Choux Pastry (Soezendeeg)`,
+            items: [
+              { qty: 150, unit: `g`, name: `vegan butter` },
+              { qty: 300, unit: `ml`, name: `water` },
+              { qty: 12, unit: `g`, name: `sugar` },
+              { qty: 1.25, unit: `g`, name: `salt` },
+              { qty: 175, unit: `g`, name: `flour` },
+              { qty: 275, unit: `g`, name: `whole eggs (~6–8 small/medium)` }
+            ]
+          },
+          {
+            groupTitle: `Brown Sugar Craquelin`,
+            items: [
+              { qty: 50, unit: `g`, name: `vegan butter` },
+              { qty: 50, unit: `g`, name: `flour` },
+              { qty: 50, unit: `g`, name: `brown sugar` }
+            ]
+          }
         ],
         steps: [
-          "Whisk together dry ingredients: 325g flour, 25g cornstarch, 220g sugar, and 11g baking powder.",
-          "Whisk together wet ingredients: 130g soy milk, 50g lemon juice, 120g oil, 1 tbsp vanilla, and lemon zest.",
-          "Pour wet mixture into dry ingredients and whisk until smooth and lump-free.",
-          "Pour into lined baking tin and bake at 175°C for 25–30 minutes until a toothpick comes out clean."
+          `Preheat oven to 190°C and line two baking trays with parchment paper.`,
+          `Prepare craquelin first: combine 50 g vegan butter, 50 g flour, and 50 g brown sugar by hand until smooth; chill in the fridge until ready to roll.`,
+          `Combine 150 g vegan butter, 300 ml water, 12 g sugar, and 1.25 g salt in a pan and bring to a boil over medium-high heat.`,
+          `Remove from heat and add 175 g flour all at once. Stir vigorously with a flexible spatula for 30–60 seconds until smooth, shiny, and pulling away into a ball.`,
+          `Return pan to medium heat and cook, stirring constantly, for a couple minutes until a thin film coats the pan bottom and the paste looks slightly matte.`,
+          `Transfer paste to a mixer with the whisk attachment and beat on low to cool until no steam rises and it feels lukewarm.`,
+          `Weigh 275 g eggs, beat them together, and add gradually on lowest speed, letting each addition absorb until the batter drops in a soft V-shaped ribbon.`,
+          `Pipe two overlapping circles to form six 10 cm rings using a large round nozzle.`,
+          `Roll chilled craquelin 3 mm thick on lightly floured worktop, cut 10 cm rings with centers removed, and place atop each piped choux ring. Bake 40 minutes at 190°C.`
+        ],
+        notes: [
+          `A slightly softer, more fluid choux paste gives better oven spring and hollow interiors.`,
+          `Cool rings completely before slicing horizontally to fill with Basil Mascarpone Mousseline, macerated strawberries, and toasted pine nuts.`
         ]
       },
       {
-        id: "sumac-cake",
-        title: "Sumac Cake (Dress Cake Base)",
-        category: "Sponges & Doughs",
-        prepTime: "20 mins",
-        bakeTemp: "180°C",
-        yield: "Multi-layer sponge base",
-        ingredients: [
-          "250g flour",
-          "175g sugar",
-          "210mL soy milk",
-          "1.5 tbsp white vinegar",
-          "1 tsp baking powder",
-          "0.5 tsp baking soda",
-          "0.5 tsp salt",
-          "40g vegetable oil",
-          "30g melted vegan butter",
-          "1 tbsp sumac powder"
+        id: `coconut-almond-bavarois-sponge`,
+        title: `Coconut & Almond Sponge Base (Een Bietje Bavarois)`,
+        category: `Sponges & Doughs`,
+        source: `Shelby Signature Ep. 3 — Een Bietje Bavarois`,
+        diet: `100% Vegan`,
+        yield: `1 × 20 cm cake disc (~12 servings)`,
+        temp: `180°C`,
+        time: `~20 mins bake`,
+        summary: `Tender aquafaba-enriched coconut and almond sponge baked thin on a sheet and cut to a 20 cm base disc to crown an inverted tropical bavarois.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Sponge Batter (Beslag)`,
+            items: [
+              { qty: 50, unit: `g`, name: `almond flour` },
+              { qty: 50, unit: `g`, name: `finely desiccated coconut` },
+              { qty: 220, unit: `g`, name: `sugar` },
+              { qty: 250, unit: `g`, name: `flour` },
+              { qty: 10, unit: `g`, name: `cornstarch (maïzena)` },
+              { qty: 12, unit: `g`, name: `baking powder` },
+              { qty: 4, unit: `g`, name: `salt` },
+              { qty: 50, unit: `g`, name: `aquafaba` },
+              { qty: 280, unit: `g`, name: `coconut milk (Valle del Sol)` },
+              { qty: 60, unit: `g`, name: `white vinegar` },
+              { qty: 100, unit: `g`, name: `sunflower oil` },
+              { qty: 7, unit: `g`, name: `vanilla extract` },
+              { qty: 7, unit: `g`, name: `coconut extract` }
+            ]
+          }
         ],
         steps: [
-          "Curdle 210mL soy milk with 1.5 tbsp white vinegar and set aside for 5 minutes.",
-          "Sift dry ingredients: 250g flour, 175g sugar, 1 tsp baking powder, 0.5 tsp baking soda, 0.5 tsp salt, and 1 tbsp sumac.",
-          "Whisk 40g oil and 30g melted butter into curdled milk, then gently combine with dry ingredients.",
-          "Pour into prepared baking tins and bake at 180°C for 25–30 minutes."
+          `Preheat oven to 180°C and line a baking sheet with parchment paper.`,
+          `Mix 60 g white vinegar into 280 g coconut milk and let sit to curdle slightly.`,
+          `Combine almond flour, desiccated coconut, sugar, flour, cornstarch, baking powder, and salt in a mixer bowl with the paddle attachment.`,
+          `Stir 100 g sunflower oil, 50 g aquafaba, 7 g vanilla extract, and 7 g coconut extract into the coconut milk mixture.`,
+          `Pour wet mixture slowly into dry ingredients and mix just until smooth and lump-free—do not overmix.`,
+          `Pour onto the parchment-lined baking sheet and bake ~20 minutes until cooked through. Cool completely, then cut a 20 cm circle to base the bavarois.`
+        ],
+        notes: [
+          `Used as the structural base disc placed atop the chilled Beetroot Pineapple Bavarois before inverting onto a cake stand.`
         ]
       },
       {
-        id: "swiss-meringue-bc",
-        title: "Swiss Meringue Buttercream (Vegan)",
-        category: "Buttercreams & Frostings",
-        prepTime: "20 mins",
-        bakeTemp: "N/A",
-        yield: "Coats 1 double-layer cake",
-        ingredients: [
-          "150g aquafaba (chickpea liquid)",
-          "250g caster sugar",
-          "275g vegan butter (cubed, room temperature)"
+        id: `spiced-sumac-tiered-sponge`,
+        title: `Spiced Sumac Tiered Sponge Cake (Wortels in Bloem)`,
+        category: `Sponges & Doughs`,
+        source: `Shelby Showstopper Ep. 1 — Carrots in Bloom`,
+        diet: `100% Vegan`,
+        yield: `6 cake pans (3×18 cm, 2×14 cm, 1×10 cm — ~12 servings)`,
+        temp: `180°C`,
+        time: `~30 mins bake`,
+        summary: `Brightly citrusy sumac-spiced vegan sponge baked in graduated 18 cm, 14 cm, and 10 cm tins to sculpt a multi-tier floral dress cake.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Sumac Sponge Batter`,
+            items: [
+              { qty: 750, unit: `g`, name: `flour` },
+              { qty: 10, unit: `g`, name: `cornstarch (maïzena)` },
+              { qty: 425, unit: `g`, name: `sugar` },
+              { qty: 630, unit: `ml`, name: `soy milk` },
+              { qty: 7.5, unit: `ml`, name: `white vinegar` },
+              { qty: 14.5, unit: `g`, name: `baking powder` },
+              { qty: 9, unit: `g`, name: `baking soda` },
+              { qty: 5, unit: `g`, name: `salt` },
+              { qty: 210, unit: `ml`, name: `sunflower oil` },
+              { qty: 3, unit: `tbsp`, name: `ground sumac` }
+            ]
+          }
         ],
         steps: [
-          "Combine 150g aquafaba and 250g sugar in a heatproof bowl over a saucepan of simmering water.",
-          "Whisk constantly until sugar granules are completely dissolved.",
-          "Transfer to a stand mixer and whip on high speed until stiff, glossy peaks form and the bowl cools completely.",
-          "Switch to paddle attachment. Gradually add 275g room temperature cubed vegan butter, beating until smooth and silky."
+          `Preheat oven to 180°C and line three 18 cm, two 14 cm, and one 10 cm pans with parchment paper.`,
+          `Add 7.5 ml white vinegar to 630 ml soy milk and set aside to curdle.`,
+          `Combine flour, cornstarch, sugar, baking powder, baking soda, salt, and 3 tbsp sumac in a mixer bowl with the flat paddle; mix on low to aerate and combine.`,
+          `Stir 210 ml sunflower oil into the soy milk mixture, then slowly mix into the dry ingredients on low speed until just combined—avoid overmixing to prevent breadiness.`,
+          `Divide batter into the parchment-lined pans and bake ~30 minutes until a toothpick comes out clean and tops spring back.`,
+          `Remove cakes promptly from pans so they cool quickly without turning gummy. Trim/split into 8 layers to stack with Carrot Ermine Buttercream and Citrus Carrot Jam.`
+        ],
+        notes: [
+          `Layering sequence for the dress silhouette: 4 larger 18 cm layers, followed by medium (14 cm), small (10 cm), and two remaining medium (14 cm) layers.`
         ]
       },
       {
-        id: "earl-grey-custard",
-        title: "Earl Grey Pastry Cream",
-        category: "Custards & Creams",
-        prepTime: "25 mins",
-        bakeTemp: "N/A",
-        yield: "400g pastry cream",
-        ingredients: [
-          "500g soy milk",
-          "50g loose leaf Earl Grey tea",
-          "60g sugar",
-          "50g cornstarch",
-          "120g vegan butter"
+        id: `peach-vanilla-sheet-sponge`,
+        title: `Peach & Vanilla Sheet Sponge (Pittige Siciliaan)`,
+        category: `Sponges & Doughs`,
+        source: `Shelby Showstopper Ep. 2 — Spicy Sicilian`,
+        diet: `100% Vegan`,
+        yield: `Thin baking sheet layers (~12 servings)`,
+        temp: `180°C`,
+        time: `~25 mins bake`,
+        summary: `Fruit-forward vegan sponge enriched with peach juice and soy milk, baked thin for layering inside a beet-pink marzipan collar with cashew ricotta.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Peach Sponge Batter`,
+            items: [
+              { qty: 565, unit: `g`, name: `flour` },
+              { qty: 450, unit: `g`, name: `fine sugar` },
+              { qty: 150, unit: `ml`, name: `peach juice` },
+              { qty: 385, unit: `ml`, name: `soy milk` },
+              { qty: 33, unit: `ml`, name: `white vinegar` },
+              { qty: 14, unit: `g`, name: `baking soda` },
+              { qty: 3, unit: `g`, name: `salt` },
+              { qty: 345, unit: `ml`, name: `sunflower oil` },
+              { qty: 15, unit: `ml`, name: `vanilla extract` }
+            ]
+          }
         ],
         steps: [
-          "Simmer 500g soy milk with 50g loose leaf Earl Grey tea off heat for 15 minutes to infuse, then strain.",
-          "In a bowl, whisk 60g sugar and 50g cornstarch together.",
-          "Reheat tea-infused milk and gradually pour into sugar/cornstarch mixture while whisking to temper.",
-          "Return to saucepan and cook over medium heat, whisking constantly until thick and bubbling.",
-          "Remove from heat, whisk in 120g vegan butter, and press plastic wrap directly onto surface to chill."
+          `Preheat oven to 180°C and line baking sheets with parchment paper.`,
+          `Add 33 ml white vinegar to 385 ml soy milk and set aside.`,
+          `Combine flour, baking soda, salt, and fine sugar in a mixer bowl with the flat paddle on low speed.`,
+          `Whisk 345 ml sunflower oil, 150 ml peach juice, and 15 ml vanilla into the curdled soy milk.`,
+          `Mix wet ingredients slowly into dry on low speed just until incorporated—do not overmix.`,
+          `Pour into a thin, even layer on parchment-lined baking sheets and bake ~25 minutes until a toothpick comes out clean and the top springs back.`
+        ],
+        notes: [
+          `Brush cooled sponge layers generously with extra peach juice (100 ml total across assembly) before filling with Sicilian Cashew Ricotta.`
         ]
       },
       {
-        id: "sweet-carrot-jam",
-        title: "Sweet Carrot Jam (Cardamom & Citrus)",
-        category: "Jams & Preserves",
-        prepTime: "15 mins",
-        bakeTemp: "N/A",
-        yield: "1 jar (approx 350g)",
-        ingredients: [
-          "250mL water",
-          "1 tbsp whole cardamom pods",
-          "1 lemon (zest & juice)",
-          "1 orange (zest & juice)",
-          "110g finely grated carrots",
-          "200g sugar",
-          "0.5 tbsp ground cinnamon"
+        id: `gingerbread-structure-dough`,
+        title: `Spiced Gingerbread Structure Dough (Dom Tower)`,
+        category: `Sponges & Doughs`,
+        source: `Shelby Showstopper Ep. 3 — Patron Saint of Utrecht`,
+        diet: `100% Vegan`,
+        yield: `Architectural showstopper (~15 servings)`,
+        temp: `180°C`,
+        time: `18–20 mins bake`,
+        summary: `Sturdy, intensely spiced aquafaba-molasses gingerbread dough rolled to 3 mm for structural walls, window tracery, and spire reliefs.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Structural Gingerbread Dough`,
+            items: [
+              { qty: 750, unit: `g`, name: `flour` },
+              { qty: 3, unit: `g`, name: `baking powder` },
+              { qty: 10, unit: `g`, name: `ground ginger` },
+              { qty: 10, unit: `g`, name: `ground cinnamon` },
+              { qty: 3, unit: `g`, name: `ground allspice (piment)` },
+              { qty: 3, unit: `g`, name: `salt` },
+              { qty: 170, unit: `g`, name: `vegan butter` },
+              { qty: 300, unit: `g`, name: `dark brown sugar` },
+              { qty: 120, unit: `g`, name: `aquafaba` },
+              { qty: 240, unit: `g`, name: `dark syrup / molasses (stroop)` },
+              { qty: 30, unit: `ml`, name: `water` }
+            ]
+          },
+          {
+            groupTitle: `Architectural Window & Trim Extras`,
+            items: [
+              { qty: 20, unit: `sheets`, name: `rice paper (for translucent windows)` },
+              { qty: 100, unit: `g`, name: `flaked almonds (for roof/detailing)` }
+            ]
+          }
         ],
         steps: [
-          "Simmer 250mL water, 1 tbsp cardamom pods, zest & juice of 1 lemon, and zest & juice of 1 orange for 10 minutes.",
-          "Strain out cardamom pods and citrus peels.",
-          "Return liquid to pan, stir in 110g grated carrots, 200g sugar, and 0.5 tbsp cinnamon.",
-          "Simmer for 10–12 minutes until thickened into a glossy spread. Pour into a bowl to cool."
+          `Preheat oven to 180°C.`,
+          `Whisk flour, baking powder, ginger, cinnamon, allspice, and salt in a large bowl and set aside.`,
+          `Beat 170 g vegan butter and 300 g dark brown sugar with a paddle attachment on medium speed for ~2 minutes until smooth and creamy.`,
+          `Beat in 120 g aquafaba, 240 g syrup/molasses, and 30 ml water on high speed.`,
+          `Mix dry ingredients in on low speed until a very thick, firm cookie dough forms.`,
+          `Roll dough ~3 mm thick on a baking sheet between parchment paper and chill thoroughly (reserve a small portion thinned with a splash of water in a piping bag for piped relief details).`,
+          `Cut chilled slabs cleanly with a sharp knife against templates, pipe any extra dough details, and bake 18–20 minutes until edges turn light brown.`,
+          `Cool completely on a perfectly flat surface so structural walls stay dead straight without curling. Rasp edges straight if needed before assembling with Royal Icing.`
+        ],
+        notes: [
+          `Glue rice paper behind cut window openings with aquafaba royal icing before stacking tiers.`,
+          `Pair structural assembly with White Chocolate Pumpkin Spice Ganache brick piping and torched Orange Aquafaba Meringue.`
         ]
       },
       {
-        id: "blueberry-jelly",
-        title: "Blueberry Jelly",
-        category: "Jams & Preserves",
-        prepTime: "10 mins",
-        bakeTemp: "N/A",
-        yield: "250g jelly layer",
-        ingredients: [
-          "200g blueberry juice",
-          "2 packets vegatine (or 1.2g agar agar powder)",
-          "50g sugar"
+        id: `ny-semola-pizza-dough`,
+        title: `High-Hydration NY Semola Pizza Dough`,
+        category: `Sponges & Doughs`,
+        alsoIn: [`Savoury`],
+        source: `Shelby Signature Ep. 2 — Nothing as Italian as New York`,
+        diet: `100% Vegan`,
+        yield: `1 large NY-shaped pizza (2–4 servings)`,
+        temp: `250°C–260°C`,
+        time: `1 hr rise + ~15 mins bake`,
+        summary: `70% hydration artisan pizza dough bloomed with yeast, kneaded smooth, and stretched over semola into a thick-rimmed New York State crust plus a Long Island roll.`,
+        ingredientGroups: [
+          {
+            groupTitle: `High-Hydration Dough`,
+            items: [
+              { qty: 300, unit: `g`, name: `flour` },
+              { qty: 210, unit: `ml`, name: `warm water` },
+              { qty: 5, unit: `g`, name: `salt` },
+              { qty: 6, unit: `g`, name: `dry yeast` },
+              { qty: 2, unit: `g`, name: `sugar` },
+              { qty: 10, unit: `g`, name: `olive oil` },
+              { qty: 100, unit: `g`, name: `semola (semolina flour, for shaping & peel)` }
+            ]
+          }
         ],
         steps: [
-          "Combine 200g blueberry juice, 50g sugar, and 2 packets vegatine in a small saucepan.",
-          "Bring to a full rolling boil for 1–2 minutes while stirring continuously.",
-          "Pour into mold or cake layer ring and chill for 30 minutes until set firm."
+          `Whisk 2 g sugar and 1 spoon of flour into 210 ml warm water. Sprinkle 6 g dry yeast on top, stir gently, and let stand until foamy and fragrant.`,
+          `Combine remaining flour and 5 g salt in a bowl, make a well, and pour in the yeast liquid and 10 g olive oil. Mix into a shaggy, sticky dough.`,
+          `Let the sticky high-hydration dough rest a few minutes before kneading so the flour hydrates, then knead on the counter until smooth and elastic.`,
+          `Pinch off a ~3 cm dough ball to proof separately (for Long Island). Place main dough in a lightly oiled bowl, cover, and rise 1 hour.`,
+          `Dust work surface generously with semola, turn out dough, and press outward while keeping the center thicker initially and building a raised rim around the edge to hold liquid mozzarella.`,
+          `Shape into the outline of New York State on a semola-dusted peel, roll the 3 cm dough ball into a cigar shape for Long Island, top, and bake at 250°C–260°C for ~15 minutes.`
+        ],
+        notes: [
+          `Designed to pair directly with Artisanal Vegan Pizza Toppings (Pistachio Pesto, Cashew Ricotta, Pourable Pea-Milk Mozzarella & Almond Parmesan).`
         ]
       },
       {
-        id: "pecan-biscotti",
-        title: "Pecan Biscotti",
-        category: "Confectionery & Treats",
-        prepTime: "15 mins",
-        bakeTemp: "175°C",
-        yield: "18 pieces",
-        ingredients: [
-          "250g plain flour",
-          "150g caster sugar",
-          "5g baking powder",
-          "2g ground cinnamon",
-          "100g toasted pecans (coarsely chopped)",
-          "60mL vegetable oil",
-          "60mL soy milk",
-          "5mL vanilla extract"
+        id: `master-ermine-assortment`,
+        title: `Master Vegan Ermine Buttercream & 4 Cake Variations`,
+        category: `Buttercreams & Frostings`,
+        source: `Vegan Naked Layer Cake Assortment`,
+        diet: `100% Vegan`,
+        yield: `~850 g base (four 210 g flavored bowls)`,
+        temp: `Cool roux to ~20°C`,
+        time: `40 mins whip`,
+        summary: `Silky, lightly sweet cooked-flour Ermine buttercream base divided into four 210 g bowls: Espresso, Cream Cheese, White Chocolate, and Pumpkin Chai.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Cooked Flour Paste (Roux)`,
+            items: [
+              { qty: 400, unit: `ml`, name: `unsweetened soy or barista oat milk` },
+              { qty: 55, unit: `g`, name: `all-purpose flour (tarwebloem)` },
+              { qty: 200, unit: `g`, name: `granulated sugar` },
+              { qty: null, unit: `pinch`, name: `salt` }
+            ]
+          },
+          {
+            groupTitle: `Butter Base`,
+            items: [
+              { qty: 250, unit: `g`, name: `block-style vegan butter (room temp, Flora or Violife Block)` },
+              { qty: 2, unit: `tsp`, name: `vanilla extract` }
+            ]
+          },
+          {
+            groupTitle: `4 Bowl Flavor Additions (per 210 g base)`,
+            items: [
+              { qty: 2, unit: `tsp`, name: `Bowl 1 (Espresso): instant espresso dissolved in 1 tsp warm plant milk` },
+              { qty: 100, unit: `g`, name: `Bowl 2 (Orange Cranberry): cold vegan cream cheese (beat 15 sec only)` },
+              { qty: 150, unit: `g`, name: `Bowl 3 (White Choc Thyme): melted vegan white chocolate cooled to ~28°C (+ 50 g drizzle)` },
+              { qty: 2, unit: `tbsp`, name: `Bowl 4 (Pumpkin Chai): 1.5–2 tbsp Pumpkin Chai syrup (+ dark choc drizzle)` }
+            ]
+          }
         ],
         steps: [
-          "In a bowl, whisk together 250g flour, 150g sugar, 5g baking powder, 2g cinnamon, and 100g chopped pecans.",
-          "Stir in 60mL vegetable oil, 60mL soy milk, and 5mL vanilla extract until a firm dough forms.",
-          "Shape into a log (30x7cm) on a parchment-lined tray. Bake at 175°C for 30–35 minutes.",
-          "Cool log completely, then slice diagonally into 1.5cm slices using a serrated knife.",
-          "Bake slices a second time at 175°C for 10 minutes per side until crisp and golden."
+          `Whisk 400 ml plant milk, 55 g flour, 200 g sugar, and a pinch of salt in a saucepan over medium heat until thick like pudding; boil gently for 1 full minute while whisking.`,
+          `Scrape hot roux onto a flat dinner plate, press plastic wrap directly onto the surface, and chill until completely room temperature (~20°C).`,
+          `Beat 250 g softened block vegan butter for 3–4 minutes until pale and fluffy.`,
+          `Add cooled roux 1 tbsp at a time while beating until silky and mousse-like, then beat in 2 tsp vanilla extract (~850 g total).`,
+          `Weigh out four 210 g portions and fold/whip in the 4 flavorings separately.`,
+          `Divide each flavored bowl into thirds (⅓ + ⅓ + ⅓): two thin middle layers and one piped top swirl. Spread agar jams thinly inside, leaving a 3 mm border.`
+        ],
+        notes: [
+          `Allergens & Crunch Hack: Cakes #1 (Blueberry Espresso) and #4 (Dark Choc Pumpkin Chai) are Nut-Free; Cake #2 uses crushed pistachios; Cake #3 uses chopped toasted hazelnuts. Scatter nuts on the morning of serving so they stay crisp.`
+        ],
+        table: {
+          headers: [`Cake Flavor`, `Sponge Soak`, `Frosting (210 g Base)`, `Middle Jam & Top Finish`, `Allergens`],
+          rows: [
+            [`1. Blueberry Espresso`, `Plant milk or espresso-milk`, `+ 2 tsp instant espresso in 1 tsp warm milk`, `Blueberry Cinnamon Jam • Espresso/cocoa dust`, `Nut-Free`],
+            [`2. Spiced Orange Cranberry`, `Orange syrup`, `+ 100 g cold vegan cream cheese (15 sec beat)`, `Orange Cranberry Jam • Crushed pistachios`, `Pistachios`],
+            [`3. White Choc Blueberry Thyme`, `Blueberry thyme syrup`, `+ 150 g melted white choc (~28°C)`, `Blueberry Cinnamon Jam • 50 g white choc + toasted hazelnuts`, `Hazelnuts`],
+            [`4. Dark Choc Pumpkin Chai`, `Pumpkin Chai syrup`, `+ 1.5–2 tbsp Pumpkin Chai syrup`, `Frosting only (no jam) • Melted dark choc + cinnamon`, `Nut-Free`]
+          ]
+        }
+      },
+      {
+        id: `natural-dyed-carrot-ermine`,
+        title: `Natural-Dyed Carrot Ermine Buttercream`,
+        category: `Buttercreams & Frostings`,
+        source: `Shelby Showstopper Ep. 1 — Carrots in Bloom`,
+        diet: `100% Vegan`,
+        yield: `Full tiered dress cake + palette flowers (~12 servings)`,
+        temp: `Chill custard completely`,
+        time: `~25 mins active`,
+        summary: `Silky Ermine custard buttercream built on blended fresh carrot soy milk and tinted naturally with beetroot powder, turmeric, and matcha for palette-knife blooms.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Carrot Custard & Butter Base`,
+            items: [
+              { qty: 150, unit: `g`, name: `fresh carrot` },
+              { qty: 600, unit: `ml`, name: `soy milk` },
+              { qty: 45, unit: `g`, name: `flour` },
+              { qty: 300, unit: `g`, name: `sugar` },
+              { qty: 0.25, unit: `tsp`, name: `salt` },
+              { qty: 345, unit: `g`, name: `vegan butter` }
+            ]
+          },
+          {
+            groupTitle: `Botanical Pigments (for Piping Flowers)`,
+            items: [
+              { qty: 1, unit: `tbsp`, name: `matcha powder (green foliage)` },
+              { qty: 1, unit: `tbsp`, name: `beetroot powder (pink blooms)` },
+              { qty: 1, unit: `tsp`, name: `turmeric (yellow blooms)` }
+            ]
+          }
+        ],
+        steps: [
+          `Blend 600 ml soy milk and 150 g carrot until completely smooth, then pass through a fine-mesh sieve to remove all solids.`,
+          `Whisk strained carrot milk, 45 g flour, 300 g sugar, and ¼ tsp salt in a pan over low-medium heat, whisking continuously to prevent scorching until thickened like custard.`,
+          `Transfer to a bowl, press plastic wrap directly onto the surface, and chill completely in the fridge or freezer.`,
+          `Whip 345 g vegan butter with the whisk attachment for several minutes until pale and fluffy.`,
+          `Add cooled carrot custard 1 spoonful at a time while whipping until smooth and glossy.`,
+          `Crumb-coat and chill the cake, then divide remaining orange buttercream to tint separate bowls with beetroot powder (pink), turmeric (yellow), and matcha (green) for palette-knife flowers.`
+        ],
+        notes: [
+          `Split Recovery: If the buttercream looks slightly curdled because the custard was too cold, warm ~50 g of the mixture briefly in the microwave and beat it slowly back in until glossy.`
         ]
       },
       {
-        id: "pistachio-truffles",
-        title: "Pistachio Dark Chocolate Truffles",
-        category: "Confectionery & Treats",
-        prepTime: "30 mins + chilling",
-        bakeTemp: "N/A",
-        yield: "75–80 truffles",
-        ingredients: [
-          "560g dark chocolate (50%-74%), finely chopped",
-          "240mL Flora Professional Plant Cream",
-          "60g pure pistachio paste",
-          "Pinch fine sea salt",
-          "150g crushed pistachios (for rolling)"
+        id: `beet-marzipan-peach-royal-icing`,
+        title: `Beet-Dyed Marzipan, Peach Glaze & Aquafaba Royal Icing`,
+        category: `Buttercreams & Frostings`,
+        source: `Shelby Showstopper Ep. 2 — Spicy Sicilian`,
+        diet: `100% Vegan`,
+        yield: `1 collared celebration cake (~12 servings)`,
+        temp: `Chilled set`,
+        time: `~25 mins prep`,
+        summary: `Vivid beet-tinted marzipan wrap sealed with a pourable peach juice glaze and finished with pipeable vegan aquafaba royal icing.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Beet-Dyed Marzipan Wrap`,
+            items: [
+              { qty: 500, unit: `g`, name: `vegan marzipan` },
+              { qty: 10, unit: `g`, name: `beetroot powder` },
+              { qty: 100, unit: `ml`, name: `peach juice (for brushing sponge)` }
+            ]
+          },
+          {
+            groupTitle: `Peach Glaze (Icing)`,
+            items: [
+              { qty: 250, unit: `g`, name: `powdered sugar` },
+              { qty: 40, unit: `ml`, name: `peach juice` }
+            ]
+          },
+          {
+            groupTitle: `Aquafaba Royal Icing`,
+            items: [
+              { qty: 30, unit: `g`, name: `aquafaba` },
+              { qty: 200, unit: `g`, name: `powdered sugar` },
+              { qty: null, unit: `splash`, name: `peach juice (to adjust consistency)` }
+            ]
+          }
         ],
         steps: [
-          "Heat 240mL plant cream until simmering, then pour directly over 560g chopped dark chocolate. Let sit 2 minutes.",
-          "Stir gently until smooth and glossy. Fold in 60g pistachio paste and a pinch of salt.",
-          "Press plastic wrap onto surface and chill for 2–3 hours until firm.",
-          "Scoop ~2cm balls, roll between palms, and roll in 150g crushed pistachios."
+          `Knead 500 g vegan marzipan with 10 g beetroot powder until evenly colored bright pink.`,
+          `Roll marzipan into a long rectangle tall enough to reach the top of the cake ring and long enough to wrap its full circumference; line the inside edge of a cake ring.`,
+          `Stack sponge and ricotta filling inside the marzipan collar (brushing each sponge with peach juice) and clamp the ring tightly.`,
+          `Whisk 250 g powdered sugar with 40 ml peach juice into a smooth glaze; pour over the top of the cake and chill to stabilize.`,
+          `Once unclipped, brush a thin coat of glaze onto the marzipan sides as well to keep it supple and prevent cracking.`,
+          `Beat 30 g aquafaba with 200 g powdered sugar and a splash of peach juice for royal icing; pipe decorative patterns on top from a small parchment cone.`
+        ],
+        notes: [
+          `Glazing the outer marzipan wall seals moisture in so the marzipan won't dry out or crack in the refrigerator.`
         ]
       },
       {
-        id: "peanut-butter-fudge",
-        title: "Salted Peanut Butter Fudge",
-        category: "Confectionery & Treats",
-        prepTime: "20 mins",
-        bakeTemp: "N/A",
-        yield: "80 squares",
-        ingredients: [
-          "240mL Flora Professional Plant Cream",
-          "800g granulated sugar",
-          "2 tbsp pure molasses",
-          "110g Violife Vioblock butter (cubed)",
-          "250g smooth 100% natural peanut butter",
-          "2 tsp vanilla extract",
-          "0.5 tsp sea salt & flaky sea salt for top"
+        id: `structural-royal-icing-orange-meringue`,
+        title: `Structural Aquafaba Royal Icing & Torched Orange Meringue`,
+        category: `Buttercreams & Frostings`,
+        source: `Shelby Showstopper Ep. 3 — Patron Saint of Utrecht`,
+        diet: `100% Vegan`,
+        yield: `Showstopper mortar & torched trim (~15 servings)`,
+        temp: `Kitchen torch finish`,
+        time: `~20 mins whip`,
+        summary: `Stiff-peaked aquafaba royal icing acting as edible mortar for gingerbread architecture, paired with citrus-scented torched meringue blocks.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Structural Royal Icing`,
+            items: [
+              { qty: 90, unit: `g`, name: `aquafaba` },
+              { qty: 750, unit: `g`, name: `powdered sugar` },
+              { qty: 1, unit: `tsp`, name: `white vinegar` },
+              { qty: 1, unit: `tsp`, name: `vanilla extract` }
+            ]
+          },
+          {
+            groupTitle: `Orange Aquafaba Meringue`,
+            items: [
+              { qty: 80, unit: `g`, name: `aquafaba` },
+              { qty: 120, unit: `g`, name: `granulated sugar` },
+              { qty: 1, unit: `whole`, name: `orange (zest/accent)` }
+            ]
+          }
         ],
         steps: [
-          "Combine 240mL plant cream, 800g sugar, and 2 tbsp molasses in a heavy pot. Bring to boil over medium heat, then stop stirring.",
-          "Boil undisturbed until candy thermometer reaches 113°C–114°C.",
-          "Remove from heat. Drop 110g cubed butter, 250g peanut butter, 2 tsp vanilla, and 0.5 tsp salt on top—DO NOT STIR. Cool untouched to 43°C (35 mins).",
-          "Beat vigorously for 3–5 minutes until thick and matte. Press into a lined 20x20cm pan and sprinkle with flaky sea salt."
+          `For Royal Icing: whip 90 g aquafaba to peaks, then gradually beat in 750 g powdered sugar along with 1 tsp white vinegar and 1 tsp vanilla until thick, stiff, and mortar-firm.`,
+          `Transfer structural royal icing to a piping bag to glue rice-paper windows and bond gingerbread walls flat before stacking tiers.`,
+          `For Orange Meringue: whip 80 g aquafaba to stiff peaks, then slowly stream in 120 g sugar (with orange zest/aromatics) until glossy and firm.`,
+          `Pipe meringue blocks onto the assembled structure first and caramelize lightly with a kitchen blowtorch before piping ganache brickwork.`
+        ],
+        notes: [
+          `Apply and torch the meringue before piping White Chocolate Pumpkin Spice Ganache so the ganache doesn't melt under the flame.`
         ]
       },
       {
-        id: "london-fog-truffles",
-        title: "London Fog Truffles (Earl Grey & Lavender)",
-        category: "Confectionery & Treats",
-        prepTime: "20 mins + chilling",
-        bakeTemp: "N/A",
-        yield: "75–80 truffles",
-        ingredients: [
-          "560g dark chocolate (50%-74%), finely chopped",
-          "280mL Flora Professional Plant Cream",
-          "4 bags Earl Grey tea (or 4 tbsp loose leaf)",
-          "1 tsp dried culinary lavender buds",
-          "Unsweetened cocoa powder (for rolling)"
+        id: `vanilla-ginger-pie-custard`,
+        title: `Fast-Set Vanilla-Ginger Pie Custard`,
+        category: `Custards & Creams`,
+        source: `Vegan Spiced Apple, Ginger & Almond Croissant Torte`,
+        diet: `100% Vegan`,
+        yield: `600 ml pourable custard`,
+        temp: `Full boil 2 mins`,
+        time: `20 mins steep + 10 mins cook`,
+        summary: `Sliceable, agar-and-cornstarch vanilla bean custard infused with 40 g fresh ginger root and finished with vegan butter for a clean glossy set.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Ginger-Steeped Custard Base`,
+            items: [
+              { qty: 600, unit: `ml`, name: `unsweetened soy milk (+ splash extra to top up after steeping)` },
+              { qty: 40, unit: `g`, name: `fresh ginger, peeled & thinly sliced` },
+              { qty: 120, unit: `g`, name: `white granulated sugar` },
+              { qty: 42, unit: `g`, name: `cornstarch (maïzena)` },
+              { qty: 2.5, unit: `g`, name: `pure agar-agar powder (¾ level tsp)` },
+              { qty: 0.25, unit: `tsp`, name: `fine salt` },
+              { qty: null, unit: `pinch`, name: `turmeric (tiny pinch for warm color)` },
+              { qty: 50, unit: `g`, name: `vegan block butter, cubed` },
+              { qty: 1, unit: `tbsp`, name: `vanilla bean paste or extract` }
+            ]
+          }
         ],
         steps: [
-          "Heat 280mL plant cream in a saucepan until simmering, then turn off heat.",
-          "Steep 4 Earl Grey tea bags and 1 tsp lavender buds in warm cream for 5 minutes, covered.",
-          "Strain cream through a fine mesh sieve directly over 560g finely chopped dark chocolate.",
-          "Let sit for 2 minutes, then stir smoothly from center outward until glossy.",
-          "Chill for 2–3 hours until firm, scoop into 2cm balls, and roll in cocoa powder."
+          `Combine 600 ml soy milk and 40 g sliced fresh ginger in a saucepan. Bring to a simmer, cover, remove from heat, and steep 15–20 minutes.`,
+          `Strain out the ginger slices and top up the infused milk with fresh soy milk back to exactly 600 ml.`,
+          `Whisk 120 g sugar, 42 g cornstarch, 2.5 g agar-agar powder, ¼ tsp salt, and a tiny pinch of turmeric in a bowl. Slowly whisk in the warm ginger milk until completely lump-free.`,
+          `Return to the saucepan over medium heat, whisking constantly until boiling. Maintain a gentle rolling boil for 2 full minutes to activate the agar-agar.`,
+          `Remove from heat and whisk in 50 g cubed vegan butter and 1 tbsp vanilla until glossy.`,
+          `Cool 5–8 minutes until warm (not steaming hot), pour evenly over the cooled, collared apple-frangipane torte, and chill until firm.`
+        ],
+        notes: [
+          `Maintaining the rolling boil for 2 full minutes is essential for agar-agar to hydrate and set cleanly for slicing.`
         ]
       },
       {
-        id: "oreo-sea-salt-balls",
-        title: "Dark Chocolate Sea Salt Oreo Balls",
-        category: "Confectionery & Treats",
-        prepTime: "25 mins + freezing",
-        bakeTemp: "N/A",
-        yield: "75–80 balls",
-        ingredients: [
-          "460g–500g (3 rolls) vegan Oreo or Neo cookies",
-          "300g–350g Violife Creamy Professional vegan cream cheese",
-          "600g dark chocolate (for dipping)",
-          "1 tbsp refined coconut oil",
-          "Flaky sea salt (for topping)"
+        id: `pea-milk-mascarpone-basil-mousseline`,
+        title: `Pea-Milk Mascarpone & Basil Mousseline`,
+        category: `Custards & Creams`,
+        source: `Shelby Signature Ep. 1 — Sweet Summer Pesto`,
+        diet: `100% Vegan`,
+        yield: `Filling for 6 choux rings (~6 servings)`,
+        temp: `Low heat curdling + chill`,
+        time: `~45 mins prep + chill`,
+        summary: `From-scratch cultured-style pea-milk mascarpone whipped with fresh basil and folded into a smooth soy-milk pastry cream, served with macerated strawberries & pine nuts.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Homemade Pea-Milk Mascarpone`,
+            items: [
+              { qty: 2, unit: `L`, name: `pea milk` },
+              { qty: 100, unit: `ml`, name: `white vinegar` },
+              { qty: 30, unit: `ml`, name: `oat cream` },
+              { qty: 40, unit: `g`, name: `sugar` }
+            ]
+          },
+          {
+            groupTitle: `Basil Mascarpone Mousseline`,
+            items: [
+              { qty: 500, unit: `g`, name: `homemade vegan mascarpone` },
+              { qty: 250, unit: `ml`, name: `soy milk` },
+              { qty: 30, unit: `g`, name: `sugar` },
+              { qty: 25, unit: `g`, name: `cornstarch (maïzena)` },
+              { qty: 60, unit: `g`, name: `vegan butter` },
+              { qty: 30, unit: `g`, name: `fresh basil` }
+            ]
+          },
+          {
+            groupTitle: `Strawberry & Pine Nut Finish`,
+            items: [
+              { qty: 300, unit: `g`, name: `fresh strawberries, diced 1 cm` },
+              { qty: 100, unit: `g`, name: `sugar (for macerating)` },
+              { qty: 100, unit: `g`, name: `pine nuts, dry-toasted` }
+            ]
+          }
         ],
         steps: [
-          "Blitz 460g Oreo cookies in a food processor into fine crumbs.",
-          "Pulse in 300g–350g vegan cream cheese until a thick, cohesive dough forms.",
-          "Scoop into 2cm balls and freeze solid on parchment paper for 1–2 hours.",
-          "Melt 600g dark chocolate with 1 tbsp coconut oil, dip frozen balls, and top immediately with flaky sea salt."
+          `Heat 2 L pea milk and 100 ml white vinegar gently over low heat until the milk curdles and separates.`,
+          `Strain curds through cheesecloth, squeezing out excess whey. Blend curds with 40 g sugar, 30 ml oat cream, and 30 g fresh basil in a food processor until light and airy.`,
+          `Meanwhile, dice 300 g strawberries into 1 cm cubes and toss with 100 g sugar; let macerate at room temperature.`,
+          `Make the pastry cream base: whisk 250 ml soy milk, 30 g sugar, and 25 g cornstarch over low heat until thick. Whisk in 60 g vegan butter, cover directly, and chill completely.`,
+          `Whip the chilled custard until light and fluffy, then whip in 500 g of the basil mascarpone until silky and unified.`,
+          `Toast 100 g pine nuts in a dry skillet until golden. Split cooled choux rings, scatter pine nuts on the base, pipe mousseline, top with macerated strawberries, crown with the lid, and garnish.`
+        ],
+        notes: [
+          `Squeeze the pea-milk curds thoroughly in cheesecloth so the final mousseline pipes cleanly without weeping.`
         ]
       },
       {
-        id: "rosemary-toffee-bark",
-        title: "Rosemary Sea Salt Toffee Bark",
-        category: "Confectionery & Treats",
-        prepTime: "30 mins",
-        bakeTemp: "120°C (stovetop toffee stage)",
-        yield: "80 bark shards",
-        ingredients: [
-          "480mL Flora Professional Plant Cream",
-          "4–6 sprigs fresh rosemary",
-          "400g granulated white sugar",
-          "240g light corn syrup",
-          "2 tsp pure molasses",
-          "110g Violife Vioblock, cubed",
-          "2 tsp vanilla extract",
-          "Flaky sea salt for topping"
+        id: `beetroot-pineapple-bavarois`,
+        title: `Beetroot Pineapple Bavarois & Coconut Whip`,
+        category: `Custards & Creams`,
+        source: `Shelby Signature Ep. 3 — Een Bietje Bavarois`,
+        diet: `100% Vegan`,
+        yield: `20 cm entremet layer (~12 servings)`,
+        temp: `Chilled set`,
+        time: `~30 mins + chill`,
+        summary: `Blush-pink vegan bavarois folding vegatine-set pineapple-beet purée into whipped coconut cream, finished with shell-piped coconut chantilly and toasted flakes.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Bavarois Layer`,
+            items: [
+              { qty: 300, unit: `g`, name: `pineapple purée (from canned pineapple in juice)` },
+              { qty: 10, unit: `g`, name: `beetroot juice` },
+              { qty: 425, unit: `g`, name: `whipped coconut cream (reserved from batch below)` },
+              { qty: 75, unit: `g`, name: `sugar` },
+              { qty: 3, unit: `packets`, name: `vegatine (plant gelling agent)` }
+            ]
+          },
+          {
+            groupTitle: `Vegan Coconut Whipped Cream & Garnish`,
+            items: [
+              { qty: 500, unit: `g`, name: `chilled coconut cream` },
+              { qty: 5, unit: `g`, name: `vanilla` },
+              { qty: 40, unit: `g`, name: `powdered sugar` },
+              { qty: 25, unit: `g`, name: `cornstarch (maïzena)` },
+              { qty: 200, unit: `g`, name: `fresh pineapple rings (cut into flowers)` },
+              { qty: 100, unit: `g`, name: `fresh raspberries` },
+              { qty: null, unit: `handful`, name: `pink edible flowers & toasted coconut flakes` }
+            ]
+          }
         ],
         steps: [
-          "Simmer 480mL plant cream with rosemary sprigs for 5 minutes; remove sprigs.",
-          "Combine infused cream, 400g sugar, 240g corn syrup, 2 tsp molasses, and 110g Vioblock in a heavy pot.",
-          "Boil without stirring until candy thermometer reaches 120°C–122°C for crisp toffee.",
-          "Remove from heat, stir in 2 tsp vanilla, pour into parchment-lined 26x26cm pan, and sprinkle with flaky sea salt.",
-          "Cool completely until hard, then snap into rustic bite-sized shards."
+          `Whip 500 g chilled coconut cream until stiff. Set 425 g aside in the fridge for the bavarois. Sift 25 g cornstarch and 40 g powdered sugar into the remaining coconut cream, fold in 5 g vanilla last, and chill for piping.`,
+          `Heat 300 g pineapple purée, 10 g beetroot juice, 75 g sugar, and 3 packets vegatine in a saucepan until just boiling, then let cool until warm-cool (not set).`,
+          `Gently fold the cooled pineapple-beet purée into the 425 g whipped coconut cream with a flexible spatula until smooth and airy.`,
+          `Pour over the chilled clear and colored jelly layers inside the 20 cm springform pan and refrigerate until completely firm.`,
+          `Place the 20 cm Coconut Almond Sponge disc on top, invert carefully onto a cake stand, pipe a shell border with the stabilized coconut whip, and scatter with toasted coconut flakes.`
+        ],
+        notes: [
+          `Note the natural beetroot-coconut flavor pairing also inspired the Beetroot Coconut Caramels concept!`
         ]
       },
       {
-        id: "salted-maple-latte-fudge",
-        title: "Salted Maple Latte Fudge",
-        category: "Confectionery & Treats",
-        prepTime: "20 mins",
-        bakeTemp: "N/A",
-        yield: "80 squares",
-        ingredients: [
-          "240mL Flora Professional Plant Cream",
-          "4 tbsp instant espresso powder",
-          "600g granulated sugar",
-          "2 tbsp pure molasses",
-          "120mL (160g) pure maple syrup",
-          "110g Violife Vioblock (cubed)",
-          "2 tsp vanilla extract",
-          "Flaky sea salt for topping"
+        id: `sicilian-cashew-ricotta-filling`,
+        title: `Sicilian Candied-Fruit Cashew Ricotta Filling`,
+        category: `Custards & Creams`,
+        source: `Shelby Showstopper Ep. 2 — Spicy Sicilian`,
+        diet: `100% Vegan`,
+        yield: `1 layered celebration cake (~12 servings)`,
+        temp: `No-Cook / Chilled`,
+        time: `15 mins prep`,
+        summary: `Cannoli-inspired vegan cashew ricotta studded with dark chocolate chunks, diced candied apricots, candied ginger, and warm cinnamon.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Base Cashew Ricotta (×2.5 batch used in filling)`,
+            items: [
+              { qty: 375, unit: `g`, name: `cashews` },
+              { qty: 100, unit: `ml`, name: `Oatly oat cooking cream` },
+              { qty: 35, unit: `ml`, name: `lemon juice` }
+            ]
+          },
+          {
+            groupTitle: `Sicilian Mix-Ins`,
+            items: [
+              { qty: 125, unit: `g`, name: `sugar` },
+              { qty: 5, unit: `ml`, name: `vanilla extract` },
+              { qty: 50, unit: `g`, name: `vegan dark chocolate chunks` },
+              { qty: 50, unit: `g`, name: `candied apricots, finely diced` },
+              { qty: 10, unit: `g`, name: `candied ginger, finely diced` },
+              { qty: 1.5, unit: `g`, name: `ground cinnamon` }
+            ]
+          }
         ],
         steps: [
-          "Dissolve 4 tbsp instant espresso into 240mL plant cream.",
-          "Pour into pot with 600g sugar, 2 tbsp molasses, and 120mL maple syrup. Bring to boil, then stop stirring.",
-          "Boil undisturbed to 117°C–118°C.",
-          "Remove from heat, drop 110g cubed Vioblock and 2 tsp vanilla on top without stirring, and cool to 43°C (35 mins).",
-          "Beat vigorously for 5–8 minutes until matte, press into lined 20x20cm pan, and top with flaky sea salt."
+          `Blend 375 g cashews, 35 ml lemon juice, and 100 ml Oatly oat cooking cream in a food processor until creamy and ricotta-textured (not watery).`,
+          `Finely chop 50 g candied apricots and 10 g candied ginger.`,
+          `In a bowl, mix the cashew ricotta, 125 g sugar, 50 g dark chocolate chunks, candied apricots, candied ginger, 5 ml vanilla, and 1.5 g cinnamon gently by hand until evenly distributed.`,
+          `Chill thoroughly in the fridge before spreading between peach-soaked sponge layers inside the marzipan collar, pressing out to the edges for full support.`
+        ],
+        notes: [
+          `Do not over-process the cashews with extra liquid—a thick, spoonable ricotta holds the weight of the top cake tier cleanly.`
         ]
       },
       {
-        id: "candied-orange-peels",
-        title: "Dark Chocolate Candied Orange Peels",
-        category: "Confectionery & Treats",
-        prepTime: "1 hr + drying overnight",
-        bakeTemp: "N/A",
-        yield: "80–90 strips",
-        ingredients: [
-          "6 large organic oranges (skins only)",
-          "800g granulated sugar (600g for syrup, 200g for coating)",
-          "500mL water",
-          "300g dark chocolate (for dipping)"
+        id: `white-choc-pumpkin-ganache`,
+        title: `White Chocolate Pumpkin Spice Ganache`,
+        category: `Custards & Creams`,
+        source: `Shelby Showstopper Ep. 3 — Patron Saint of Utrecht`,
+        diet: `100% Vegan`,
+        yield: `Brick-piping & dipping ganache (~15 servings)`,
+        temp: `Low heat melt + chill`,
+        time: `15 mins prep`,
+        summary: `Velvety vegan white chocolate and oat-cream ganache emulsified with pumpkin purée and warm winter spices for cookie dipping and brick piping.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Ganache Emulsion`,
+            items: [
+              { qty: 100, unit: `g`, name: `Oatly oat cooking cream (part 1, for melting)` },
+              { qty: 100, unit: `g`, name: `vegan white chocolate (Jumbo brand)` },
+              { qty: 40, unit: `g`, name: `brown sugar` },
+              { qty: 150, unit: `g`, name: `Oatly oat cooking cream (part 2, cold/room temp)` },
+              { qty: 50, unit: `g`, name: `pumpkin purée` },
+              { qty: 2, unit: `g`, name: `ground cinnamon` },
+              { qty: 1, unit: `g`, name: `ground nutmeg` },
+              { qty: 2, unit: `g`, name: `ground ginger powder` },
+              { qty: 1, unit: `g`, name: `ground allspice (piment)` },
+              { qty: 1, unit: `g`, name: `ground cloves` }
+            ]
+          }
         ],
         steps: [
-          "Peel orange skins and slice into 6mm wide strips.",
-          "Blanch strips in cold water, bring to boil for 2 minutes, drain, and repeat 3 times.",
-          "Simmer 600g sugar and 500mL water with drained peels for 45–60 minutes until translucent.",
-          "Toss warm peels in 200g sugar and dry on wire rack overnight.",
-          "Melt 300g dark chocolate and dip strips halfway."
+          `Combine 100 g Oatly oat cream, 100 g vegan white chocolate, and 40 g brown sugar in a saucepan over very low heat until melted and smooth.`,
+          `Remove from heat and add the remaining 150 g oat cream, 50 g pumpkin purée, cinnamon, nutmeg, ginger, allspice, and cloves.`,
+          `Emulsify thoroughly with an immersion blender until completely smooth and aerated with fine micro-bubbles.`,
+          `Dip gingerbread cookies into the ganache and chill in the fridge, or chill until pipeable to pipe realistic brick textures onto the Dom Tower walls.`
+        ],
+        notes: [
+          `Pipe ganache brickwork only after any meringue details have been blowtorched.`
         ]
       },
       {
-        id: "spiced-almonds",
-        title: "Candied Speculaas Spiced Almonds",
-        category: "Confectionery & Treats",
-        prepTime: "20 mins",
-        bakeTemp: "N/A",
-        yield: "1.3 kg crunch mix",
-        ingredients: [
-          "1 kg raw unroasted whole almonds",
-          "400g granulated sugar",
-          "240mL water",
-          "2 tbsp Speculaaskruiden spice mix",
-          "1 tbsp ground cinnamon",
-          "1 tsp fine sea salt",
-          "2 tsp vanilla extract"
+        id: `agar-blueberry-cinnamon-jam`,
+        title: `Agar Blueberry Cinnamon Jam`,
+        category: `Jams & Preserves`,
+        source: `Vegan Naked Layer Cake Assortment`,
+        diet: `100% Vegan • Nut-Free`,
+        yield: `~250 g (fills Cakes #1 & #3)`,
+        temp: `Rolling boil 1–2 mins`,
+        time: `10 mins cook + chill`,
+        summary: `Fast-setting, jewel-toned blueberry jam lightly spiced with cinnamon and bright lemon juice, stabilized with agar-agar for neat naked cake layers.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Blueberry Jam`,
+            items: [
+              { qty: 250, unit: `g`, name: `frozen blueberries` },
+              { qty: 50, unit: `g`, name: `granulated sugar` },
+              { qty: 0.5, unit: `tsp`, name: `ground cinnamon` },
+              { qty: 1.2, unit: `g`, name: `agar-agar powder (½ tsp)` },
+              { qty: 1, unit: `tbsp`, name: `lemon juice (added off heat)` }
+            ]
+          }
         ],
         steps: [
-          "Boil 400g sugar, 240mL water, 2 tbsp speculaaskruiden, 1 tbsp cinnamon, and 1 tsp salt in a wide skillet.",
-          "Stir in 1 kg raw almonds and 2 tsp vanilla; cook while stirring constantly until syrup thickens (8–10 mins).",
-          "Continue stirring over heat as sugar crystallizes into a sandy glaze around almonds.",
-          "Spread in a single layer on parchment-lined trays to cool completely."
+          `Combine 250 g frozen blueberries, 50 g granulated sugar, ½ tsp ground cinnamon, and 1.2 g (½ tsp) agar-agar powder in a small saucepan.`,
+          `Bring to a full rolling boil and boil for 1–2 full minutes while stirring continuously to activate the agar.`,
+          `Remove from heat and stir in 1 tbsp lemon juice.`,
+          `Pour into a shallow bowl and chill in the fridge until set firm. Stir vigorously with a fork to loosen into a spreadable gel before layering.`
+        ],
+        notes: [
+          `Spread thinly over the Ermine buttercream middle layers, leaving a 3 mm border from the sponge edges so the jam doesn't squeeze out.`
         ]
       },
       {
-        id: "peppery-gingerbread",
-        title: "Peppery Diamond Gingerbread Cookies",
-        category: "Confectionery & Treats",
-        prepTime: "25 mins + chilling",
-        bakeTemp: "175°C",
-        yield: "80–100 cookies",
-        ingredients: [
-          "550g all-purpose flour",
-          "0.5 tsp baking soda",
-          "220g vegan butter (softened)",
-          "200g sugar",
-          "3 tbsp pure molasses",
-          "80g light corn syrup",
-          "2 tsp ground ginger",
-          "2 tsp ground cinnamon",
-          "1 tsp ground cloves",
-          "0.5 tsp salt",
-          "Glaze: 225g powdered sugar, 3 tbsp plant milk, 0.5 tsp cracked black pepper"
+        id: `agar-orange-cranberry-jam`,
+        title: `Agar Orange Cranberry Jam`,
+        category: `Jams & Preserves`,
+        source: `Vegan Naked Layer Cake Assortment`,
+        diet: `100% Vegan • Nut-Free`,
+        yield: `~200 g (fills Cake #2)`,
+        temp: `Rolling boil 1–2 mins`,
+        time: `10 mins cook + chill`,
+        summary: `Tart, zesty dried-cranberry and fresh orange compote gelled cleanly with agar-agar to pair with vegan cream cheese Ermine frosting.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Orange Cranberry Jam`,
+            items: [
+              { qty: 125, unit: `g`, name: `dried cranberries` },
+              { qty: 120, unit: `ml`, name: `orange juice (or 80 ml water + 40 ml orange syrup)` },
+              { qty: 25, unit: `g`, name: `granulated sugar` },
+              { qty: null, unit: `zest`, name: `fresh orange zest` },
+              { qty: 0.7, unit: `g`, name: `agar-agar powder (⅓ tsp)` }
+            ]
+          }
         ],
         steps: [
-          "Cream 220g vegan butter, 200g sugar, 3 tbsp molasses, and 80g corn syrup until smooth.",
-          "Mix in 550g flour, 0.5 tsp soda, and spices until a firm dough forms; chill for 1 hour.",
-          "Roll to 5mm thickness and cut into 4–5cm pointy diamond shapes.",
-          "Bake at 175°C for 9–11 minutes.",
-          "Whisk 225g powdered sugar, milk, and black pepper into a thick glaze and pipe over cooled cookies."
+          `Combine 125 g dried cranberries, 120 ml orange juice, 25 g sugar, fresh orange zest, and 0.7 g (⅓ tsp) agar-agar powder in a small saucepan.`,
+          `Bring to a full rolling boil and boil for 1–2 full minutes.`,
+          `Lightly mash the plumped cranberries with a fork, pour into a shallow bowl, and chill until set.`,
+          `Loosen with a fork before spreading thinly over Cake #2's Cream Cheese Ermine layers.`
+        ],
+        notes: [
+          `Adding the agar directly at the full rolling boil ensures a clean sliceable set without syrupy weeping over 48 hours.`
         ]
       },
       {
-        id: "choux-craquelin",
-        title: "Choux Pastry Rings with Craquelin & Basil Mascarpone",
-        category: "Sponges & Doughs",
-        prepTime: "45 mins",
-        bakeTemp: "190°C",
-        yield: "6 pastry rings (10cm)",
-        ingredients: [
-          "Craquelin: 50g vegan butter, 50g flour, 50g brown sugar",
-          "Choux: 150g vegan butter, 300mL water, 12g sugar, 1.25g salt, 175g flour, 275g vegan egg replacement",
-          "Basil Mascarpone: 500g pea-milk mascarpone, 250mL soy milk, 30g sugar, 25g cornstarch, 60g butter, 30g fresh basil",
-          "Toppings: 300g strawberries (macerated), 100g toasted pine nuts"
+        id: `citrus-cardamom-carrot-jam`,
+        title: `Citrus & Cardamom Carrot Jam`,
+        category: `Jams & Preserves`,
+        source: `Shelby Showstopper Ep. 1 — Carrots in Bloom`,
+        diet: `100% Vegan`,
+        yield: `Filling for 8-layer dress cake (~12 servings)`,
+        temp: `Medium simmer`,
+        time: `~20 mins simmer + chill`,
+        summary: `Aromatic marmalade-style shredded carrot jam simmered in cardamom-infused lemon and orange juice with julienned citrus peel.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Aromatic Citrus Steep & Carrot Jam`,
+            items: [
+              { qty: 500, unit: `ml`, name: `water` },
+              { qty: 2, unit: `tbsp`, name: `cardamom pods` },
+              { qty: 2, unit: `whole`, name: `lemons, juice & zest (whole squeezed halves added while simmering)` },
+              { qty: 2, unit: `whole`, name: `oranges, juice & zest (+ julienned peel strips)` },
+              { qty: 220, unit: `g`, name: `carrot, shredded` },
+              { qty: 200, unit: `g`, name: `sugar` },
+              { qty: 0.5, unit: `tsp`, name: `salt` },
+              { qty: 1, unit: `tsp`, name: `ground cinnamon` }
+            ]
+          }
         ],
         steps: [
-          "Mix craquelin ingredients into a dough and roll to 3mm thickness; cut into rings.",
-          "Boil choux butter, water, sugar, and salt; stir in flour all at once off heat to form a dough ball.",
-          "Cook dough 1 minute over medium heat to dry out moisture.",
-          "Cool dough, slowly whisk in egg replacement until dough forms a V-shape ribbon.",
-          "Pipe 10cm rings, top with craquelin rings, and bake at 190°C for 40 minutes.",
-          "Fill cooled choux with toasted pine nuts, whipped basil mascarpone, and macerated strawberries."
+          `Simmer 500 ml water with 2 tbsp cardamom pods, juice and zest of 2 lemons and 2 oranges (plus julienned orange peel strips and the squeezed citrus shells) over medium heat for 10 minutes.`,
+          `Remove and discard the spent lemon/orange halves and cardamom pods from the infused water.`,
+          `Return the aromatic liquid to the stove and add 220 g shredded carrot, 200 g sugar, ½ tsp salt, and 1 tsp cinnamon.`,
+          `Simmer ~10 minutes until thickened—do not over-reduce or the sugar may caramelize and scorch.`,
+          `Pour into a shallow dish and chill completely in the fridge before piping inside buttercream dams between cake layers.`
+        ],
+        notes: [
+          `Pipe a ring of Carrot Ermine Buttercream around the edge of each sponge layer to hold the carrot jam securely inside.`
         ]
       },
       {
-        id: "vanilla-sheet-sponge",
-        title: "Master Vegan Vanilla Sheet Sponge",
-        category: "Sponges & Doughs",
-        prepTime: "15 mins",
-        bakeTemp: "175°C",
-        yield: "Two 40x30cm patisserie sheets",
-        ingredients: [
-          "420mL unsweetened soy or oat milk",
-          "1 tbsp apple cider vinegar",
-          "80g neutral oil",
-          "60g vegan butter (melted & cooled)",
-          "1 tbsp vanilla extract",
-          "500g plain flour",
-          "350g granulated sugar",
-          "2 tsp baking powder",
-          "1 tsp baking soda",
-          "1 tsp fine salt"
+        id: `layered-tropical-beet-jellies`,
+        title: `Layered Tropical & Beetroot Vegatine Jellies`,
+        category: `Jams & Preserves`,
+        source: `Shelby Signature Ep. 3 — Een Bietje Bavarois`,
+        diet: `100% Vegan`,
+        yield: `20 cm suspended floral jelly dome (~12 servings)`,
+        temp: `Near-boil dissolve + chill`,
+        time: `4 chilling stages`,
+        summary: `Multi-tier glass-clear coconut jelly suspending pineapple flowers, raspberries, and edible pink blossoms around inner pink beet and yellow rum-punch jelly discs.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Clear Coconut Jelly (Make 3 Separate Batches)`,
+            items: [
+              { qty: 250, unit: `g`, name: `water (per batch — 750 g total across 3 batches)` },
+              { qty: 50, unit: `g`, name: `sugar (per batch)` },
+              { qty: null, unit: `few drops`, name: `coconut extract (per batch)` },
+              { qty: 1, unit: `packet`, name: `vegatine (per batch)` }
+            ]
+          },
+          {
+            groupTitle: `Pink Beetroot Punch Jelly Layer (15 cm ring)`,
+            items: [
+              { qty: 290, unit: `g`, name: `clarified pineapple rum punch` },
+              { qty: 10, unit: `g`, name: `beetroot juice` },
+              { qty: 1, unit: `packet`, name: `vegatine` }
+            ]
+          },
+          {
+            groupTitle: `Yellow Punch Jelly Layer (15 cm ring)`,
+            items: [
+              { qty: 200, unit: `g`, name: `clarified pineapple rum punch` },
+              { qty: 1, unit: `packet`, name: `vegatine` }
+            ]
+          }
         ],
         steps: [
-          "Curdle 420mL plant milk with 1 tbsp vinegar for 5 minutes.",
-          "Whisk in 80g oil, 60g melted butter, and 1 tbsp vanilla.",
-          "Sift in 500g flour, 350g sugar, 2 tsp baking powder, 1 tsp soda, and 1 tsp salt; whisk until lump-free.",
-          "Divide batter between two 40x30cm lined trays (~770g per tray).",
-          "Bake at 175°C for 14–16 minutes until springy and pale golden."
+          `1st Clear Layer: Heat 250 g water, 50 g sugar, a few drops coconut extract, and 1 packet vegatine to a near-boil. Pour into a 20 cm springform pan and chill until set.`,
+          `Pink Layer: Heat 290 g clarified pineapple punch, 10 g beetroot juice, and 1 packet vegatine until nearly boiling; pour into a 15 cm cake pan and chill until firm.`,
+          `Yellow Layer: Heat 200 g clarified pineapple punch and 1 packet vegatine until nearly boiling; pour into a second 15 cm pan and chill until firm.`,
+          `2nd Clear Layer: Arrange pineapple-ring flowers, raspberries, and edible pink flowers face-down on the 1st clear layer; chill briefly. Make a 2nd batch of clear coconut jelly and pour over the decorations to lock them in; chill.`,
+          `3rd Clear Layer: Place the set 15 cm pink and yellow jelly discs centered onto the clear base inside the 20 cm pan. Make a 3rd batch of clear coconut jelly and pour around them to fill the outer moat, adding extra edible flowers; chill solid before pouring Beetroot Bavarois on top.`
+        ],
+        notes: [
+          `Always build inside a tightly sealed 20 cm springform lined cleanly, chilling each thin vegatine layer until firm before pouring the next.`
         ]
       },
       {
-        id: "master-ermine-base",
-        title: "Master Vegan Ermine Buttercream Base",
-        category: "Buttercreams & Frostings",
-        prepTime: "25 mins",
-        bakeTemp: "N/A",
-        yield: "850g plain base",
-        ingredients: [
-          "Roux: 400mL soy milk, 55g plain flour, 200g sugar, pinch salt",
-          "Butter Base: 250g block vegan butter (room temp), 2 tsp vanilla extract"
+        id: `candied-spiral-rawit-chilies`,
+        title: `Candied Spiral Rawit Chili Peppers`,
+        category: `Jams & Preserves`,
+        source: `Shelby Showstopper Ep. 2 — Spicy Sicilian`,
+        diet: `100% Vegan`,
+        yield: `Cake crown garnish (~12 servings)`,
+        temp: `60 min boil + 200°C bake`,
+        time: `75 mins total`,
+        summary: `Seeded red rawit chilies candied gently in simple syrup for an hour, coiled around skewers, and crisped in the oven into glossy edible spirals.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Candied Chili Syrup & Garnish`,
+            items: [
+              { qty: 150, unit: `g`, name: `rawit chili peppers, halved lengthwise & seeded` },
+              { qty: 150, unit: `g`, name: `granulated sugar` },
+              { qty: 300, unit: `ml`, name: `water` },
+              { qty: 100, unit: `g`, name: `candied apricots (cut into long triangles for plating)` }
+            ]
+          }
         ],
         steps: [
-          "Whisk 400mL soy milk, 55g flour, 200g sugar, and salt in a pan over medium heat until thick like pudding.",
-          "Boil 1 minute while whisking, scrape onto a plate, press plastic wrap on top, and cool to room temp.",
-          "Beat 250g vegan butter for 3–4 minutes until pale and fluffy.",
-          "Add cooled roux 1 tbsp at a time while beating until silky, then beat in 2 tsp vanilla."
+          `Slice 150 g rawit chili peppers lengthwise in half and carefully remove all seeds.`,
+          `Combine 300 ml water, 150 g sugar, and the seeded chili halves in a saucepan; boil gently for 60 minutes until translucent and candied.`,
+          `Drain off the sugar syrup and wrap the warm, pliable chili strips in tight spirals around wooden skewers.`,
+          `Place the skewered spirals on a parchment-lined baking sheet and bake at 200°C for 5–10 minutes until set in spiral coils.`,
+          `Slide off skewers once cool and arrange alongside triangular candied apricot shards atop the glazed Spicy Sicilian cake.`
+        ],
+        notes: [
+          `Wear gloves when seeding rawit chilies to avoid lingering capsaicin on your hands.`
         ]
       },
       {
-        id: "orange-cranberry-jam",
-        title: "Agar Orange Cranberry Jam",
-        category: "Jams & Preserves",
-        prepTime: "10 mins",
-        bakeTemp: "N/A",
-        yield: "200g jam",
-        ingredients: [
-          "125g dried cranberries",
-          "120mL orange juice",
-          "25g granulated sugar",
-          "Fresh orange zest",
-          "0.7g (1/3 tsp) agar agar powder"
+        id: `pistachio-dark-choc-truffles`,
+        title: `Pistachio Dark Chocolate Truffles`,
+        category: `Confectionery & Treats`,
+        source: `Christmas Boxes 2026 Master Guide`,
+        diet: `100% Vegan`,
+        yield: `~75–80 truffles (2 per box • Double Batch)`,
+        temp: `Simmer cream + 2–3 hr chill`,
+        time: `25 mins active + chill`,
+        summary: `Rich 50%–74% dark chocolate ganache infused with homemade roasted pistachio paste and fine sea salt, rolled in finely crushed green pistachios.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Ganache & Pistachio Paste (Double Batch)`,
+            items: [
+              { qty: 560, unit: `g`, name: `dark chocolate (50%–74%), finely chopped` },
+              { qty: 240, unit: `g`, name: `Flora Professional Plant Cream (240 ml)` },
+              { qty: 65, unit: `g`, name: `homemade pure pistachio paste (blend 100 g unsalted shelled pistachios + pinch salt + 1–2 tsp neutral oil)` },
+              { qty: null, unit: `pinch`, name: `fine sea salt` }
+            ]
+          },
+          {
+            groupTitle: `Finishing Coat`,
+            items: [
+              { qty: 175, unit: `g`, name: `unsalted shelled pistachios, finely crushed (150–200 g)` }
+            ]
+          }
         ],
         steps: [
-          "Combine 125g dried cranberries, 120mL orange juice, 25g sugar, zest, and 0.7g agar powder in a saucepan.",
-          "Boil at a full rolling boil for 1–2 minutes.",
-          "Mash lightly with a fork and chill in a shallow bowl until set."
+          `Heat 240 g Flora Professional Plant Cream in a small saucepan over medium heat until just simmering.`,
+          `Remove from heat and pour directly over 560 g finely chopped dark chocolate. Let sit untouched for 2 minutes.`,
+          `Stir gently from the center outward until completely smooth and glossy.`,
+          `Fold in 60–70 g (4 tbsp) homemade pure pistachio paste and a pinch of fine sea salt until uniform.`,
+          `Press plastic wrap directly onto the ganache surface and chill in the fridge for 2–3 hours until firm.`,
+          `Scoop ~2 cm portions, roll quickly between your palms into balls, and freeze solid on a parchment-lined tray.`
+        ],
+        notes: [
+          `Storage & Finishing: Freeze uncoated centers in an airtight bag up to 1 month. 2–3 days before gifting, thaw in the fridge 2–3 hours until tacky, roll in crushed pistachios, and store in the fridge.`
+        ],
+        table: {
+          headers: [`Edge / Col`, `18 × 11 × 4 cm Window Box Allocation`, `Qty / Box`],
+          rows: [
+            [`Left Edge`, `Cellophane Pouch: Candied Spiced Almonds`, `~35 g pouch`],
+            [`Col 1 & Col 2`, `Maple Latte Fudge • Peanut Butter Fudge • Rosemary Toffee Bark`, `2 pcs each (6 total)`],
+            [`Center`, `Dark Chocolate-Dipped Candied Orange Peels (laid diagonally)`, `2 strips`],
+            [`Col 3 & Col 4`, `Pistachio Truffle • London Fog Truffle • Oreo/Neo Ball`, `2 pcs each (6 total)`],
+            [`Right Edge`, `Cellophane Pouch: Peppery Diamond Gingerbread`, `2–3 pcs pouch`]
+          ]
+        }
+      },
+      {
+        id: `london-fog-truffles`,
+        title: `London Fog Truffles (Earl Grey & Lavender)`,
+        category: `Confectionery & Treats`,
+        source: `Christmas Boxes 2026 Master Guide`,
+        diet: `100% Vegan`,
+        yield: `~75–80 truffles (2 per box • Double Batch)`,
+        temp: `5 min steep + chill`,
+        time: `25 mins active + chill`,
+        summary: `Aromatic bergamot Earl Grey and culinary lavender dark-chocolate ganache, dusted just before gifting in unsweetened cocoa powder.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Infused Ganache (Double Batch)`,
+            items: [
+              { qty: 560, unit: `g`, name: `dark chocolate (50%–74%), finely chopped` },
+              { qty: 280, unit: `g`, name: `Flora Professional Plant Cream (280 ml — extra 40 g covers tea absorption)` },
+              { qty: 4, unit: `bags`, name: `Earl Grey tea (or 4 tbsp loose leaf)` },
+              { qty: 1, unit: `tsp`, name: `culinary dried lavender buds` },
+              { qty: null, unit: `dusting`, name: `unsweetened cocoa powder (for rolling later)` }
+            ]
+          }
+        ],
+        steps: [
+          `Heat 280 g Flora Professional Plant Cream in a small saucepan until simmering, then turn off the heat.`,
+          `Add 4 Earl Grey tea bags and 1 tsp dried lavender buds. Cover with a lid and steep for 5 minutes.`,
+          `Strain through a fine-mesh sieve (pressing tea bags firmly to extract all cream) directly over 560 g chopped dark chocolate (reheat cream 20 seconds first if cooled too much).`,
+          `Let sit 2 minutes untouched, then stir smoothly from the center outward until glossy.`,
+          `Press plastic wrap onto the surface and chill 2–3 hours until firm. Scoop and roll into ~2 cm balls.`
+        ],
+        notes: [
+          `Storage & Finishing: Freeze uncoated centers solid on a tray, then bag up to 1 month. 2–3 days before gifting, thaw 2–3 hours in the fridge until tacky, then roll in cocoa powder (coating too early causes cocoa to absorb moisture). Store finished truffles in the fridge.`
         ]
       },
       {
-        id: "pumpkin-ganache",
-        title: "White Chocolate Pumpkin Ganache",
-        category: "Buttercreams & Frostings",
-        prepTime: "15 mins",
-        bakeTemp: "N/A",
-        yield: "400g ganache",
-        ingredients: [
-          "250mL oat cooking cream (divided: 100mL + 150mL)",
-          "100g vegan white chocolate",
-          "40g brown sugar",
-          "50g pumpkin puree",
-          "2g cinnamon",
-          "1g nutmeg",
-          "2g ginger powder",
-          "1g ground allspice",
-          "1g ground cloves"
+        id: `oreo-neo-balls`,
+        title: `Dark Chocolate Sea Salt Oreo / Neo Balls`,
+        category: `Confectionery & Treats`,
+        source: `Christmas Boxes 2026 Master Guide`,
+        diet: `100% Vegan`,
+        yield: `~75–80 balls (2 per box • Double Batch)`,
+        temp: `Freeze 1–2 hrs + dip`,
+        time: `25 mins active`,
+        summary: `Creamy cookies-and-cream truffles made with vegan sandwich cookies and Violife cream cheese, dipped in crisp dark chocolate and topped with Maldon sea salt.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Cookie Center & Dipping Shell (Double Batch)`,
+            items: [
+              { qty: 480, unit: `g`, name: `vegan Oreo or Lidl Neo cookies (3 rolls, ~460–500 g)` },
+              { qty: 325, unit: `g`, name: `Violife Creamy Professional vegan cream cheese (300–350 g)` },
+              { qty: 600, unit: `g`, name: `dark chocolate, chopped (for dipping later)` },
+              { qty: 1, unit: `tbsp`, name: `refined coconut oil or neutral oil (optional, for smoother dipping)` },
+              { qty: null, unit: `pinches`, name: `Cornish / Maldon flaky sea salt (for topping)` }
+            ]
+          }
         ],
         steps: [
-          "Melt 100mL oat cream, 100g white chocolate, and 40g brown sugar over low heat until smooth.",
-          "Remove from heat and stir in remaining 150mL oat cream, 50g pumpkin puree, and spices.",
-          "Blend with an immersion blender until emulsified and smooth, then chill."
+          `Blitz all 3 rolls of cookies in a food processor until they form fine, uniform crumbs.`,
+          `Add 300 g Violife cream cheese and pulse until a thick, cohesive dark dough forms (add up to 50 g more only if dry).`,
+          `Scoop ~1.5 tsp portions and roll into smooth 2 cm balls. Place on a parchment-lined baking sheet and freeze solid for 1–2 hours.`
+        ],
+        notes: [
+          `Storage & Finishing: Keep uncoated balls frozen in a zip-top bag up to 1 month. 2–3 days before gifting, melt 600 g dark chocolate (with 1 tbsp oil if desired), dip frozen balls using a fork, tap off excess, top immediately with flaky sea salt, and chill until set.`
         ]
       },
       {
-        id: "pizza-cheeses-pesto",
-        title: "Artisanal Vegan Pizza Toppings (Pesto, Ricotta & Mozzarella)",
-        category: "Confectionery & Treats",
-        prepTime: "20 mins",
-        bakeTemp: "N/A",
-        yield: "Toppings for 2 pizzas",
-        ingredients: [
-          "Pistachio Pesto: 160g shelled pistachios, 40g fresh basil, 60g vegan parmesan, 6 garlic cloves, 30mL lemon juice, 200mL olive oil",
-          "Cashew Ricotta: 150g cashewnoten, 50mL oat cream, 15mL lemon juice, 1 garlic clove",
-          "Stovetop Mozzarella: 160mL pea milk, 24g tapioca flour, 12g cornstarch, 10g nutritional yeast, 3g salt"
+        id: `rosemary-sea-salt-toffee-bark`,
+        title: `Rosemary Sea Salt Toffee Bark`,
+        category: `Confectionery & Treats`,
+        source: `Christmas Boxes 2026 Master Guide`,
+        diet: `100% Vegan`,
+        yield: `~80 bark shards (2 per box • 26 × 26 cm pan)`,
+        temp: `117°C–118°C (chewy) or 120°C–122°C+ (crisp)`,
+        time: `~25 mins cook`,
+        summary: `Crisp, dark-amber vegan caramel-toffee infused with fresh rosemary sprigs, finished with Maldon flaky sea salt and optional dark chocolate enrobing.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Rosemary Toffee Base (Double Batch)`,
+            items: [
+              { qty: 480, unit: `g`, name: `Flora Professional Plant Cream (480 ml)` },
+              { qty: 5, unit: `sprigs`, name: `fresh rosemary (4–6 large sprigs)` },
+              { qty: 400, unit: `g`, name: `granulated white sugar (2 cups)` },
+              { qty: 285, unit: `g`, name: `light corn syrup (240–330 g)` },
+              { qty: 2, unit: `tsp`, name: `pure molasses` },
+              { qty: 110, unit: `g`, name: `Violife Vioblock, cubed` },
+              { qty: 2, unit: `tsp`, name: `vanilla extract` },
+              { qty: null, unit: `generous`, name: `Cornish / Maldon flaky sea salt` },
+              { qty: 200, unit: `g`, name: `melted dark chocolate (optional finish)` }
+            ]
+          }
         ],
         steps: [
-          "Blend pesto ingredients in a food processor, keeping texture coarse.",
-          "Blend cashew ricotta ingredients until smooth and creamy.",
-          "Whisk mozzarella ingredients cold in a bowl—it will thicken into stretchy cheese when heated in the oven."
+          `Simmer 480 g Flora cream and 4–6 large sprigs fresh rosemary for 5 minutes; turn off heat, steep 5 minutes, and remove sprigs.`,
+          `Combine infused cream, 400 g sugar, corn syrup, molasses, and 110 g cubed Vioblock in a tall, heavy-bottomed soup pot. Stir over medium heat until boiling, then stop stirring.`,
+          `Boil with a candy thermometer to 117°C–118°C for chewy caramels, or 120°C–122°C+ for crisp, shattery English-style toffee.`,
+          `Remove from heat, stir in 2 tsp vanilla extract, and pour into a parchment-lined 26 × 26 cm pan. Sprinkle generously with flaky sea salt after 15 minutes.`,
+          `Once completely cool and hard, snap into ~80 bite-sized rustic bark shards (or spread a thin layer of 200 g melted dark chocolate + extra flaky salt on top before snapping).`
+        ],
+        notes: [
+          `Storage: Do NOT freeze—condensation makes sugar sticky. Store snapped shards in an airtight glass jar at cool room temperature (15°C–18°C) for up to 3–4 weeks.`
+        ]
+      },
+      {
+        id: `salted-maple-latte-fudge`,
+        title: `Salted Maple Latte Fudge`,
+        category: `Confectionery & Treats`,
+        source: `Christmas Boxes 2026 Master Guide`,
+        diet: `100% Vegan`,
+        yield: `~75–80 squares (20 × 20 cm pan • 8 × 10 grid)`,
+        temp: `Boil to 117°C–118°C • Cool to 43°C`,
+        time: `~15 mins boil + 40 mins cool + 8 mins beat`,
+        summary: `Whipped stovetop vegan fudge bursting with instant espresso, pure maple syrup, and dark molasses, finished with flaky sea salt.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Maple Espresso Fudge (Double Batch)`,
+            items: [
+              { qty: 240, unit: `g`, name: `Flora Professional Plant Cream (240 ml)` },
+              { qty: 4, unit: `tbsp`, name: `instant espresso powder` },
+              { qty: 600, unit: `g`, name: `granulated white sugar (3 cups)` },
+              { qty: 2, unit: `tbsp`, name: `pure molasses` },
+              { qty: 160, unit: `g`, name: `pure maple syrup (120 ml)` },
+              { qty: 110, unit: `g`, name: `Violife Vioblock, cubed` },
+              { qty: 2, unit: `tsp`, name: `vanilla extract` },
+              { qty: null, unit: `pinches`, name: `Cornish / Maldon flaky sea salt` }
+            ]
+          }
+        ],
+        steps: [
+          `Line a 20 × 20 cm square pan with parchment paper leaving overhangs on all sides.`,
+          `Whisk 4 tbsp instant espresso powder into 240 g Flora Plant Cream until dissolved. Pour into a tall, heavy-bottomed pot with 600 g sugar, 2 tbsp molasses, and 120 ml (~160 g) pure maple syrup.`,
+          `Stir constantly over medium heat until sugar dissolves and the mixture reaches a full boil, then STOP stirring.`,
+          `Clip on a candy thermometer and boil undisturbed until it reaches exactly 117°C–118°C.`,
+          `Remove from heat immediately. Drop 110 g cubed Vioblock and 2 tsp vanilla on top—DO NOT STIR. Let cool completely undisturbed until the thermometer drops to 43°C (~35–40 minutes).`,
+          `Beat vigorously with a wooden spoon or hand mixer for 5–8 minutes until the fudge loses its gloss, thickens, and turns matte. Quickly press into the lined pan and top with flaky sea salt.`
+        ],
+        notes: [
+          `Storage & Finishing: Once firm, slice into an 8 × 10 grid (80 squares). Wrap uncut slabs or layered squares tightly in plastic + foil and freeze up to 1 month. Thaw overnight inside the sealed container in the fridge.`
+        ]
+      },
+      {
+        id: `salted-peanut-butter-fudge`,
+        title: `Salted Peanut Butter Fudge`,
+        category: `Confectionery & Treats`,
+        source: `Christmas Boxes 2026 Master Guide`,
+        diet: `100% Vegan`,
+        yield: `~75–80 squares (20 × 20 cm pan)`,
+        temp: `Boil to 113°C–114°C • Cool to 43°C`,
+        time: `~15 mins boil + 40 mins cool + 5 mins beat`,
+        summary: `Velvety, old-fashioned whipped stovetop fudge built on 100% natural smooth roasted peanut butter with a whisper of molasses.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Peanut Butter Fudge (Double Batch)`,
+            items: [
+              { qty: 240, unit: `g`, name: `Flora Professional Plant Cream (240 ml)` },
+              { qty: 800, unit: `g`, name: `granulated white sugar (4 cups)` },
+              { qty: 2, unit: `tbsp`, name: `pure molasses` },
+              { qty: 110, unit: `g`, name: `Violife Vioblock, cubed` },
+              { qty: 250, unit: `g`, name: `smooth 100% natural peanut butter (no added sugar/palm oil)` },
+              { qty: 2, unit: `tsp`, name: `vanilla extract` },
+              { qty: 0.5, unit: `tsp`, name: `fine sea salt` }
+            ]
+          }
+        ],
+        steps: [
+          `Line a 20 × 20 cm square pan with parchment paper leaving overhangs.`,
+          `Combine 240 g Flora Plant Cream, 800 g sugar, and 2 tbsp molasses in a tall, heavy-bottomed pot. Stir over medium heat until boiling, then STOP stirring.`,
+          `Boil undisturbed until the candy thermometer reaches 113°C–114°C.`,
+          `Remove from heat. Drop 110 g cubed Vioblock, 250 g peanut butter, 2 tsp vanilla, and ½ tsp fine salt on top—DO NOT STIR. Cool untouched to 43°C (~35–40 minutes).`,
+          `Beat vigorously for 3–5 minutes until thick, creamy, and matte. Press evenly into the prepared pan.`
+        ],
+        notes: [
+          `Storage & Finishing: Slice into 80 squares once cool. Freeze wrapped tightly up to 1 month; thaw overnight inside a sealed container in the fridge before packing into mini paper liners.`
+        ]
+      },
+      {
+        id: `choc-dipped-candied-orange-peels`,
+        title: `Dark Chocolate-Dipped Candied Orange Peels`,
+        category: `Confectionery & Treats`,
+        source: `Christmas Boxes 2026 Master Guide`,
+        diet: `100% Vegan`,
+        yield: `~80–90 strips (2 per box • Double Batch)`,
+        temp: `3 blanches + 45–60 min simmer`,
+        time: `90 mins + overnight dry`,
+        summary: `Tender, jewel-like organic orange peel strips blanched three times to remove bitterness, candied in sugar syrup, and dipped halfway in dark chocolate.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Candied Orange Strips & Dipping Chocolate`,
+            items: [
+              { qty: 6, unit: `large`, name: `organic oranges (Biologische handsinaasappelen)` },
+              { qty: 600, unit: `g`, name: `granulated white sugar (for syrup)` },
+              { qty: 200, unit: `g`, name: `granulated white sugar (for final toss coating)` },
+              { qty: 500, unit: `ml`, name: `water` },
+              { qty: 300, unit: `g`, name: `dark chocolate, chopped (for dipping later)` }
+            ]
+          }
+        ],
+        steps: [
+          `Score the skin of 6 large organic oranges into 4 quarters, peel off the rinds, and slice lengthwise into uniform 6 mm wide strips.`,
+          `Blanch to remove bitterness: place strips in cold water, bring to a boil for 2 minutes, drain, and repeat this process 2 more times (3 boils total).`,
+          `In a wide saucepan, bring 600 g sugar and 500 ml fresh water to a simmer. Add the drained peels and simmer gently over medium-low heat for 45–60 minutes until the white pith turns translucent.`,
+          `Drain in a colander, then toss the warm, tacky strips in a bowl with the remaining 200 g granulated sugar until coated. Spread on a wire rack to dry overnight.`
+        ],
+        notes: [
+          `Storage & Finishing: Store undipped sugar-coated peels in an airtight glass jar at room temperature up to 3–4 weeks. 2–3 days before gifting, melt 300 g dark chocolate, dip each strip halfway, and let set on parchment.`
+        ]
+      },
+      {
+        id: `candied-spiced-almonds`,
+        title: `Candied Spiced Almonds (Speculaas & Cinnamon)`,
+        category: `Confectionery & Treats`,
+        source: `Christmas Boxes 2026 Master Guide`,
+        diet: `100% Vegan`,
+        yield: `~1.3 kg (35–40 pouches of ~35 g)`,
+        temp: `Stovetop crystallization`,
+        time: `~15 mins active`,
+        summary: `Fairground-style crisp roasted almonds coated in a crackling, sandy-then-glazed Dutch speculaas and cinnamon sugar crust.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Spiced Almond Batch (Double Batch)`,
+            items: [
+              { qty: 1000, unit: `g`, name: `raw, unroasted whole almonds (1 kg Ongebrande amandelen)` },
+              { qty: 400, unit: `g`, name: `granulated white sugar (2 cups)` },
+              { qty: 240, unit: `ml`, name: `water (1 cup)` },
+              { qty: 2, unit: `tbsp`, name: `Koek- & Speculaaskruiden` },
+              { qty: 1, unit: `tbsp`, name: `ground cinnamon` },
+              { qty: 1, unit: `tsp`, name: `fine sea salt` },
+              { qty: 2, unit: `tsp`, name: `vanilla extract` }
+            ]
+          }
+        ],
+        steps: [
+          `Line two large baking sheets with parchment paper.`,
+          `In a large, wide skillet or heavy pot, combine 400 g sugar, 240 ml water, 2 tbsp speculaaskruiden, 1 tbsp cinnamon, and 1 tsp salt. Bring to a boil over medium-high heat.`,
+          `Stir in 1 kg raw almonds and 2 tsp vanilla extract. Keep stirring constantly with a wooden spoon as the syrup bubbles and thickens (8–10 minutes).`,
+          `The syrup will suddenly crystallize into a sandy, dry white-brown sugar coating—keep stirring over medium heat for 2–3 more minutes until the sugar starts to melt slightly again and glazes the almonds.`,
+          `Immediately spread almonds in a single layer onto the lined baking sheets, separating any large clusters with a fork. Cool completely.`
+        ],
+        notes: [
+          `Storage: Do NOT freeze. Once 100% cool, store in a tightly sealed glass jar at room temperature up to 3–4 weeks for maximum crunch. Pack ~35 g per cellophane pouch 2–3 days before gifting.`
+        ]
+      },
+      {
+        id: `peppery-diamond-gingerbread`,
+        title: `Peppery Diamond Gingerbread (Pfeffernüsse-Style)`,
+        category: `Confectionery & Treats`,
+        source: `Christmas Boxes 2026 Master Guide`,
+        diet: `100% Vegan`,
+        yield: `~80–100 small diamonds (2–3 per pouch)`,
+        temp: `175°C`,
+        time: `1 hr chill + 9–11 mins bake`,
+        summary: `Crisp-edged, warmly spiced 5 mm gingerbread diamonds finished with a sharp, freshly cracked black-pepper sugar glaze.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Spiced Cookie Dough (Double Batch)`,
+            items: [
+              { qty: 550, unit: `g`, name: `all-purpose flour (Tarwebloem)` },
+              { qty: 0.5, unit: `tsp`, name: `baking soda` },
+              { qty: 220, unit: `g`, name: `vegan butter (Blue Band or Violife Vioblock), softened` },
+              { qty: 200, unit: `g`, name: `granulated white sugar` },
+              { qty: 3, unit: `tbsp`, name: `pure molasses` },
+              { qty: 80, unit: `g`, name: `light corn syrup` },
+              { qty: 2, unit: `tsp`, name: `ground ginger` },
+              { qty: 2, unit: `tsp`, name: `ground cinnamon` },
+              { qty: 1, unit: `tsp`, name: `ground cloves` },
+              { qty: 0.5, unit: `tsp`, name: `fine salt` }
+            ]
+          },
+          {
+            groupTitle: `Black Pepper Icing`,
+            items: [
+              { qty: 225, unit: `g`, name: `powdered sugar` },
+              { qty: 2.5, unit: `tbsp`, name: `plant milk or water (2–3 tbsp, 1 tsp at a time)` },
+              { qty: 0.5, unit: `tsp`, name: `freshly cracked black pepper` }
+            ]
+          }
+        ],
+        steps: [
+          `Cream 220 g softened vegan butter, 200 g sugar, 3 tbsp molasses, and 80 g light corn syrup until smooth.`,
+          `Whisk together 550 g flour, ½ tsp baking soda, ginger, cinnamon, cloves, and salt, then mix into the wet ingredients until a firm, pliable dough forms.`,
+          `Divide into two discs, wrap in plastic, and chill for at least 1 hour.`,
+          `Roll dough on a floured surface to 5 mm thickness. Slice into neat, pointy diamond shapes (~4–5 cm long) with a sharp knife or pizza cutter.`,
+          `Bake at 175°C for 9–11 minutes until edges are lightly browned. Cool completely on wire racks.`,
+          `Whisk 225 g powdered sugar, ½ tsp freshly cracked black pepper, and just enough plant milk/water to make a thick, pipeable glaze. Drizzle or pipe over cooled diamonds and dry 2+ hours until hard.`
+        ],
+        notes: [
+          `Storage: Raw dough freezes 1 month (thaw overnight in fridge). Baked un-iced cookies freeze well airtight. Once iced and dry, pack 2–3 diamonds per pouch 2–3 days before gifting.`
+        ]
+      },
+      {
+        id: `crispy-almond-pecan-crown`,
+        title: `Crispy Almond-Pecan-Oat Crown & Sugar Glue Drizzle`,
+        category: `Confectionery & Treats`,
+        source: `Vegan Spiced Apple, Ginger & Almond Croissant Torte`,
+        diet: `100% Vegan`,
+        yield: `Crown for 28 cm Torte (18–20 slices)`,
+        temp: `160°C–170°C bake`,
+        time: `12–16 mins bake + 25 mins cool`,
+        summary: `Crunchy caramel-coated clusters of flaked almonds, chopped pecans, and rolled oats baked crisp and laced with room-temperature spun sugar glue.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Almond-Pecan-Oat Crown`,
+            items: [
+              { qty: 180, unit: `g`, name: `shaved / flaked almonds (amandelschaafsel)` },
+              { qty: 55, unit: `g`, name: `whole pecans, roughly chopped` },
+              { qty: 75, unit: `g`, name: `rolled oats (havermout)` },
+              { qty: 30, unit: `g`, name: `vegan butter, melted (or half butter, half oil)` },
+              { qty: 45, unit: `g`, name: `white granulated sugar (3.5 tbsp)` },
+              { qty: 1, unit: `tsp`, name: `molasses` },
+              { qty: 1.5, unit: `tbsp`, name: `maple syrup or agave` },
+              { qty: 1.5, unit: `tsp`, name: `ground cinnamon` },
+              { qty: 0.25, unit: `tsp`, name: `fine salt` },
+              { qty: null, unit: `pinch`, name: `flaky sea salt (finishing)` },
+              { qty: 4, unit: `tbsp`, name: `powdered sugar (poedersuiker), for dusting` }
+            ]
+          },
+          {
+            groupTitle: `Room-Temperature Sugar Glue Caramel Drizzle`,
+            items: [
+              { qty: 35, unit: `g`, name: `white granulated sugar (3 tbsp)` },
+              { qty: 1, unit: `tbsp`, name: `water` },
+              { qty: 1, unit: `tsp`, name: `maple syrup` }
+            ]
+          }
+        ],
+        steps: [
+          `Preheat oven to 160°C–170°C and line a large baking tray with parchment paper.`,
+          `Stir 30 g melted vegan butter, 45 g sugar, 1 tsp molasses, 1.5 tbsp maple syrup, 1.5 tsp cinnamon, and ¼ tsp fine salt together in a large bowl.`,
+          `Toss in 75 g rolled oats and 55 g chopped pecans first until coated, then gently fold in 180 g shaved almonds so the flakes stay intact.`,
+          `Spread evenly onto the parchment-lined tray and bake 12–16 minutes, stirring gently halfway through, until deep golden brown and crisp.`,
+          `Cool completely on the tray for 25–30 minutes until hardened into crunchy clusters. Pile onto the set custard, sprinkle with flaky sea salt, and dust with powdered sugar right before serving.`,
+          `For Sugar Glue Drizzle: combine 35 g sugar, 1 tbsp water, and 1 tsp maple syrup in a small saucepan over medium heat; swirl gently (do not stir) 60–90 seconds until pale golden, then drizzle thin threads over the topping and set 10–15 minutes.`
+        ],
+        notes: [
+          `Do not stir the sugar glue while boiling to prevent crystallization—swirl the pan gently instead.`
+        ]
+      },
+      {
+        id: `beetroot-coconut-caramels`,
+        title: `Beetroot & Coconut Soft Caramels (Concept Blueprint)`,
+        category: `Confectionery & Treats`,
+        source: `Beetroot Coconut Caramels Development Notes`,
+        diet: `100% Vegan • Concept Blueprint`,
+        yield: `Small test batch`,
+        temp: `117°C–118°C target`,
+        time: `Small-batch candy boil`,
+        summary: `Earthy beetroot juice reduced into a vivid candy liquid and paired with high-fat canned coconut cream, structured vegan butter, and corn syrup for a soft, chewy caramel.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Liquid & Fat Base (Concept Ratios)`,
+            items: [
+              { qty: null, unit: `base`, name: `canned coconut cream (higher fat for fudge/soft chew; or mix with coconut milk)` },
+              { qty: null, unit: `splash`, name: `concentrated or reduced beetroot juice (replaces part of water)` },
+              { qty: null, unit: `knob`, name: `block vegan butter (for richness, structure & clean release)` }
+            ]
+          },
+          {
+            groupTitle: `Sugar Structure & Aromatics`,
+            items: [
+              { qty: null, unit: `base`, name: `granulated white sugar` },
+              { qty: null, unit: `touch`, name: `light corn syrup / glucose (or maple/molasses for darker notes, prevents graininess)` },
+              { qty: null, unit: `squeeze`, name: `tiny splash lemon juice (acid helps preserve bright betalain beet color)` },
+              { qty: null, unit: `to taste`, name: `warm spices (cardamom, ginger, or vanilla) + flaky sea salt / toasted coconut finish` }
+            ]
+          }
+        ],
+        steps: [
+          `Reduce fresh beetroot juice slightly beforehand to concentrate flavor and minimize total water boil-off time.`,
+          `Combine canned coconut cream, reduced beetroot juice, block vegan butter, granulated sugar, and light corn syrup/glucose in a heavy-bottomed pot.`,
+          `Boil briskly (shorter high-heat cooking preserves betalain beet pigment better than prolonged simmering; add a tiny squeeze of lemon juice to protect color).`,
+          `Cook to 117°C–118°C on a candy thermometer for classic soft, chewy caramels.`,
+          `Stir in warm spices (cardamom, ginger, or vanilla) off heat, pour into a parchment-lined pan, cool completely, and finish with flaky sea salt or toasted coconut.`
+        ],
+        notes: [
+          `Chemistry Watch-Outs: Betalains turn brownish-rusty under prolonged alkaline heat—keep boiling brisk and balanced with mild acid (remembering acid slightly increases sugar inversion for a softer chew).`,
+          `This entry preserves your exact notebook concept blueprint—no unverified gram weights have been invented.`
+        ]
+      },
+      {
+        id: `cinnamon-pecan-biscotti`,
+        title: `Cinnamon Pecan Chocolate-Dipped Biscotti`,
+        category: `Confectionery & Treats`,
+        source: `Saved Biscotti Recipe Note`,
+        diet: `Base Note`,
+        yield: `1 × 30 × 7.5 cm log (~12–14 slices)`,
+        temp: `175°C (350°F)`,
+        time: `30–35 min + 20 min double-bake`,
+        summary: `Twice-baked cinnamon pecan cookies sliced at a 45° diagonal into 2.5 cm batons, crisped golden on both sides, and dipped in melted chocolate.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Ingredients from Saved Method Note`,
+            items: [
+              { qty: null, unit: `base`, name: `flour, baking powder, ground cinnamon & salt (dry whisk)` },
+              { qty: null, unit: `base`, name: `butter & sugar (creamed at high speed ~1 min)` },
+              { qty: null, unit: `base`, name: `milk & vanilla extract` },
+              { qty: null, unit: `fold-in`, name: `pecans (stirred in by hand)` },
+              { qty: null, unit: `dip`, name: `chocolate chips (melted in 30-sec bursts)` }
+            ]
+          }
+        ],
+        steps: [
+          `Preheat oven to 175°C (350°F) and line a baking sheet with parchment paper.`,
+          `Whisk together the flour, baking powder, cinnamon, and salt in a large bowl.`,
+          `In a separate large bowl, cream butter and sugar with an electric mixer at high speed for ~1 minute until creamy, then beat in milk and vanilla just until incorporated.`,
+          `Beat the flour mixture into the butter mixture a third at a time at low speed until incorporated, then stir in pecans by hand with a large spoon.`,
+          `Transfer dough to the baking sheet and shape into a log ~30 cm (12 in) long by ~7.5 cm (3 in) wide.`,
+          `Bake 30–35 minutes until golden brown outside. Cool completely on a cooling rack (keep oven at 175°C or preheat again before second bake).`,
+          `Cut the cooled log on a 45° angle into ~2.5 cm (1 in) slices. Lay slices on the baking sheet and bake a second time for ~10 minutes per side until golden brown, turning very carefully.`,
+          `Cool completely. Melt chocolate chips in 30-second microwave increments (stirring between), dip a third to half of each biscotti, and set on parchment.`
+        ],
+        notes: [
+          `Source Note: Your saved Biscotti note contained the complete 15-step method above without numeric ingredient weights; imperial oven & log sizes are shown in metric equivalents (175°C, 30 × 7.5 cm, 2.5 cm).`
+        ]
+      },
+      {
+        id: `artisanal-vegan-pizza-toppings`,
+        title: `Artisanal Vegan Pizza Toppings & Bake`,
+        category: `Savoury`,
+        source: `Shelby Signature Ep. 2 — Nothing as Italian as New York`,
+        diet: `100% Vegan`,
+        yield: `Tops 1 large NY Pizza (2–4 servings)`,
+        temp: `250°C–260°C`,
+        time: `~15 mins pizza oven bake`,
+        summary: `Four scratch-made plant-based cheeses and pestos—pistachio basil pesto, creamy cashew ricotta, oven-thickening pea-milk mozzarella, and almond parmesan—paired with roasted asparagus and Meyer lemon.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Pistachio Basil Pesto`,
+            items: [
+              { qty: 160, unit: `g`, name: `shelled pistachios` },
+              { qty: 40, unit: `g`, name: `fresh basil` },
+              { qty: 60, unit: `g`, name: `vegan parmesan (from batch below)` },
+              { qty: 6, unit: `cloves`, name: `garlic` },
+              { qty: 30, unit: `ml`, name: `lemon juice` },
+              { qty: 200, unit: `ml`, name: `olive oil` }
+            ]
+          },
+          {
+            groupTitle: `Vegan Cashew Ricotta`,
+            items: [
+              { qty: 150, unit: `g`, name: `cashews` },
+              { qty: 50, unit: `ml`, name: `Oatly oat cooking cream` },
+              { qty: 15, unit: `ml`, name: `lemon juice` },
+              { qty: 1, unit: `clove`, name: `garlic` }
+            ]
+          },
+          {
+            groupTitle: `Pourable Vegan Mozzarella`,
+            items: [
+              { qty: 160, unit: `ml`, name: `pea milk` },
+              { qty: 24, unit: `g`, name: `tapioca starch` },
+              { qty: 12, unit: `g`, name: `cornstarch (maïzena)` },
+              { qty: 10, unit: `g`, name: `nutritional yeast (edelgistvlokken)` },
+              { qty: 3, unit: `g`, name: `salt` }
+            ]
+          },
+          {
+            groupTitle: `Vegan Almond Parmesan & Produce`,
+            items: [
+              { qty: 60, unit: `g`, name: `coarse almond flour` },
+              { qty: 20, unit: `g`, name: `nutritional yeast` },
+              { qty: 0.5, unit: `tsp`, name: `onion powder` },
+              { qty: 1, unit: `clove`, name: `garlic` },
+              { qty: 1, unit: `g`, name: `salt (+ splash lemon juice)` },
+              { qty: 300, unit: `g`, name: `green asparagus, trimmed & pan-seared` },
+              { qty: 2, unit: `whole`, name: `Meyer lemons, thinly sliced` }
+            ]
+          }
+        ],
+        steps: [
+          `Prepare Produce: Snap woody ends off 300 g green asparagus, sear in a skillet with olive oil until tender, and season with salt; slice 2 Meyer lemons into thin rounds.`,
+          `Make Vegan Parmesan: Mix 60 g coarse almond flour, 20 g nutritional yeast, ½ tsp onion powder, 1 garlic clove, 1 g salt, and a splash of lemon juice in a bowl.`,
+          `Make Pistachio Pesto: Pulse 160 g pistachios, 40 g basil, 60 g vegan parmesan, 6 garlic cloves, 30 ml lemon juice, and half the 200 ml olive oil in a processor; stream in remaining oil just until textured—leave small pistachio pieces.`,
+          `Make Vegan Ricotta: Blend 150 g cashews, 1 garlic clove, 15 ml lemon juice, and half the 50 ml oat cream, adding remaining cream until thick and creamy.`,
+          `Make Pourable Mozzarella: Whisk 160 ml pea milk, 24 g tapioca starch, 12 g cornstarch, 10 g nutritional yeast, and 3 g salt together (it stays very thin raw and thickens in the oven).`,
+          `Assemble on stretched NY Semola Dough: layer pistachio pesto, cashew ricotta, bite-sized seared asparagus, Meyer lemon slices, and pourable mozzarella inside the raised crust rim (brush Long Island dough roll with pesto).`,
+          `Bake on a pizza stone or pizza oven at 250°C–260°C for ~15 minutes. Finish hot out of the oven with extra dollops of pesto and vegan parmesan.`
+        ],
+        notes: [
+          `Don't be alarmed that the mozzarella mixture is liquid before baking—tapioca and cornstarch thicken rapidly at 250°C–260°C.`
+        ]
+      },
+      {
+        id: `iced-masala-chai`,
+        title: `Iced Masala Chai`,
+        category: `Drinks`,
+        source: `Vegan Spiced Apple, Ginger & Almond Croissant Torte`,
+        diet: `100% Vegan`,
+        yield: `~2.4 L (18 guests)`,
+        temp: `5 min simmer + 5 min steep`,
+        time: `~15 mins active + chill`,
+        summary: `Crowd-scale spiced iced masala chai pairing a concentrated whole-spice steep and strong black tea with chilled ginger-steeped soy milk and oat milk.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Spiced Tea & Cold Plant Milk`,
+            items: [
+              { qty: 500, unit: `ml`, name: `concentrated spice steep (cardamom, star anise, fresh ginger, cinnamon, allspice, cloves)` },
+              { qty: 1.1, unit: `L`, name: `water` },
+              { qty: 9, unit: `bags`, name: `black tea (8–10 bags or 4 tbsp loose-leaf)` },
+              { qty: 140, unit: `g`, name: `white granulated sugar (130–150 g)` },
+              { qty: 1, unit: `tsp`, name: `molasses (optional)` },
+              { qty: 775, unit: `ml`, name: `cold plant milk (750–800 ml: leftover ginger soy milk + oat/soy milk)` },
+              { qty: null, unit: `garnish`, name: `ice cubes, whole star anise & cinnamon sticks` }
+            ]
+          }
+        ],
+        steps: [
+          `Add 1.1 L water to your ~500 ml concentrated spice steep (cardamom, star anise, fresh ginger, cinnamon, allspice, cloves) and simmer 5 minutes.`,
+          `Turn off the heat, add 8–10 black tea bags (or 4 tbsp loose-leaf), and steep for 5 minutes. Strain out all tea and whole spices.`,
+          `Stir 130–150 g white granulated sugar and 1 tsp optional molasses into the hot spiced tea until dissolved, then cool to room temperature.`,
+          `Stir in 750–800 ml cold ginger-steeped milk and oat/soy milk. Chill thoroughly, transfer to a dispenser with whole star anise and cinnamon sticks, and serve over ice.`
+        ],
+        notes: [
+          `Great way to use leftover ginger-infused soy milk from the Vanilla-Ginger Pie Custard prep.`
+        ]
+      },
+      {
+        id: `clarified-pineapple-rum-punch`,
+        title: `Clarified Pineapple Rum Punch (Geklaarde Ananas Punch)`,
+        category: `Drinks`,
+        source: `Shelby Signature Ep. 3 — Een Bietje Bavarois`,
+        diet: `100% Vegan • Contains Rum`,
+        yield: `~1.75 L clarified punch`,
+        temp: `Warm coconut milk curdle`,
+        time: `30 min curdle + filter drip`,
+        summary: `Silky milk-washed tropical cocktail combining Havana Club dark rum, pineapple juice, cinnamon, and whole nutmeg, clarified through curdled coconut milk.`,
+        ingredientGroups: [
+          {
+            groupTitle: `Spiced Rum Cocktail & Clarifier`,
+            items: [
+              { qty: 700, unit: `ml`, name: `Havana Club Añejo Especial dark rum (70 cl)` },
+              { qty: 300, unit: `ml`, name: `pineapple juice` },
+              { qty: 300, unit: `g`, name: `sugar` },
+              { qty: 300, unit: `ml`, name: `water` },
+              { qty: 150, unit: `ml`, name: `coconut milk (Valle del Sol)` },
+              { qty: null, unit: `grated`, name: `whole nutmeg` },
+              { qty: 5, unit: `g`, name: `ground cinnamon` }
+            ]
+          }
+        ],
+        steps: [
+          `Mix 700 ml dark rum, 300 ml pineapple juice, 300 g sugar, 300 ml water, grated whole nutmeg, and 5 g cinnamon together until sugar dissolves.`,
+          `Warm 150 ml coconut milk in a saucepan, then pour the spiced rum cocktail over the warm coconut milk and let sit 30 minutes to curdle and split.`,
+          `Strain the split punch mixture first through a cheesecloth-lined sieve to catch coarse curds.`,
+          `Pass through a paper coffee filter in a dripper and allow to drip slowly until crystal-clear golden amber.`
+        ],
+        notes: [
+          `Double-filtering through cheesecloth then a coffee filter yields a glass-clear punch ideal both for sipping chilled and for setting crystal-clear tropical jelly layers.`
         ]
       }
     ];
 
-    let currentCategory = 'All';
-    let activeRecipeId = recipes[0].id;
-    let favorites = JSON.parse(localStorage.getItem('baking_favs') || '[]');
+    /* Check total count: let's verify all 27 modular entries cover every single source recipe cleanly! */
+    const STORAGE_KEY_VERSION = 1;
 
-    function setCategory(cat, btn) {
-      currentCategory = cat;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      render();
+    let appState = {
+      selectedId: RECIPES[0].id,
+      activeCategory: `All`,
+      searchQuery: ``,
+      scale: 1,
+      favorites: [],
+      checkedSteps: {},
+      preppedIngredients: {}
+    };
+
+    let mobileSearchOpen = false;
+    let mobileSidebarOpen = false;
+    let toastTimer = null;
+
+    function isMobileViewport() {
+      return window.innerWidth <= 860;
     }
 
-    function toggleFav(id, e) {
-      e.stopPropagation();
-      if(favorites.includes(id)) favorites = favorites.filter(f => f !== id);
-      else favorites.push(id);
-      localStorage.setItem('baking_favs', JSON.stringify(favorites));
-      render();
+    function recipeMatchesCategory(recipe, cat) {
+      if (cat === `All`) return true;
+      if (cat === `★ Favorites`) return appState.favorites.includes(recipe.id);
+      if (recipe.category === cat) return true;
+      if (Array.isArray(recipe.alsoIn) && recipe.alsoIn.includes(cat)) return true;
+      return false;
     }
 
-    function render() {
-      const search = document.getElementById('searchInput').value.toLowerCase();
-      const sidebar = document.getElementById('sidebar');
-      const detail = document.getElementById('detailView');
+    function recipeMatchesSearch(recipe, query) {
+      const q = (query || ``).trim().toLowerCase();
+      if (!q) return true;
+      if (recipe.title.toLowerCase().includes(q)) return true;
+      if (recipe.category.toLowerCase().includes(q)) return true;
+      if (recipe.source.toLowerCase().includes(q)) return true;
+      if (recipe.summary.toLowerCase().includes(q)) return true;
+      for (let g = 0; g < recipe.ingredientGroups.length; g++) {
+        const grp = recipe.ingredientGroups[g];
+        if (grp.groupTitle.toLowerCase().includes(q)) return true;
+        for (let i = 0; i < grp.items.length; i++) {
+          const item = grp.items[i];
+          if (item.name.toLowerCase().includes(q)) return true;
+        }
+      }
+      return false;
+    }
 
-      const filtered = recipes.filter(r => {
-        const matchesCat = currentCategory === 'All' ? true :
-                           currentCategory === 'Favorites' ? favorites.includes(r.id) :
-                           r.category === currentCategory;
-        const matchesSearch = r.title.toLowerCase().includes(search) || 
-                              (r.ingredients && r.ingredients.some(i => i.toLowerCase().includes(search)));
-        return matchesCat && matchesSearch;
+    function getFilteredRecipes() {
+      return RECIPES.filter(function(r) {
+        return recipeMatchesCategory(r, appState.activeCategory) && recipeMatchesSearch(r, appState.searchQuery);
       });
+    }
 
-      sidebar.innerHTML = filtered.map(r => `
-        <div class="recipe-card ${r.id === activeRecipeId ? 'active' : ''}" onclick="selectRecipe('${r.id}')">
-          <div>
-            <div class="card-title">${r.title}</div>
-            <div class="card-meta">${r.category}</div>
-          </div>
-          <span class="fav-star ${favorites.includes(r.id) ? 'starred' : ''}" onclick="toggleFav('${r.id}', event)">★</span>
-        </div>
-      `).join('');
+    function formatScaledQty(qty, scale) {
+      if (qty === null || qty === undefined) return ``;
+      const val = qty * scale;
+      if (Math.abs(val - Math.round(val)) < 0.01) {
+        return String(Math.round(val));
+      }
+      const rounded = Math.round(val * 100) / 100;
+      return String(rounded);
+    }
 
-      let active = recipes.find(r => r.id === activeRecipeId);
-      if(!active || !filtered.some(f => f.id === active.id)) {
-        active = filtered[0];
-        if(active) activeRecipeId = active.id;
+    function formatMetricCell(item, scale) {
+      if (item.qty === null || item.qty === undefined) {
+        return item.unit || `to taste`;
+      }
+      const scaled = formatScaledQty(item.qty, scale);
+      return `${scaled} ${item.unit}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            version: STORAGE_KEY_VERSION,
+            selectedId: appState.selectedId,
+            activeCategory: appState.activeCategory,
+            scale: appState.scale,
+            favorites: appState.favorites,
+            checkedSteps: appState.checkedSteps,
+            preppedIngredients: appState.preppedIngredients
+          });
+        } catch (err) {
+          /* Ignore persistence errors in standalone preview */
+        }
+      }
+    }
+
+    function updateMobileClasses() {
+      const sidebar = document.getElementById(`recipe-sidebar`);
+      const searchBtn = document.getElementById(`toggle-search-btn`);
+      const recipesBtn = document.getElementById(`toggle-sidebar-btn`);
+      if (!sidebar) return;
+
+      const hasQuery = appState.searchQuery.trim().length > 0;
+      sidebar.classList.toggle(`is-search-open`, mobileSearchOpen);
+      sidebar.classList.toggle(`is-list-open`, mobileSidebarOpen);
+      sidebar.classList.toggle(`has-search-results`, mobileSearchOpen && hasQuery);
+
+      if (searchBtn) searchBtn.setAttribute(`aria-expanded`, mobileSearchOpen ? `true` : `false`);
+      if (recipesBtn) recipesBtn.setAttribute(`aria-expanded`, mobileSidebarOpen ? `true` : `false`);
+    }
+
+    function toggleMobileSearch() {
+      mobileSearchOpen = !mobileSearchOpen;
+      updateMobileClasses();
+      if (mobileSearchOpen) {
+        const input = document.getElementById(`recipe-search`);
+        if (input) input.focus();
+      }
+    }
+
+    function toggleMobileSidebar() {
+      mobileSidebarOpen = !mobileSidebarOpen;
+      updateMobileClasses();
+    }
+
+    function renderCategoryBar() {
+      const bar = document.getElementById(`category-bar`);
+      if (!bar) return;
+
+      const html = CATEGORIES.map(function(cat) {
+        const count = RECIPES.filter(function(r) {
+          return recipeMatchesCategory(r, cat);
+        }).length;
+        const isActive = appState.activeCategory === cat;
+        return `<button type="button" class="cat-btn${isActive ? ` is-active` : ``}" aria-pressed="${isActive ? `true` : `false`}" onclick="selectCategory('${escapeHtml(cat)}')">
+          <span>${escapeHtml(cat)}</span>
+          <span class="cat-count">${count}</span>
+        </button>`;
+      }).join(``);
+
+      bar.innerHTML = html;
+
+      const kpiTotal = document.getElementById(`kpi-total`);
+      const kpiFavs = document.getElementById(`kpi-favs`);
+      if (kpiTotal) kpiTotal.textContent = String(RECIPES.length);
+      if (kpiFavs) kpiFavs.textContent = String(appState.favorites.length);
+    }
+
+    function renderRecipeList() {
+      const listEl = document.getElementById(`recipe-list`);
+      const summaryEl = document.getElementById(`results-summary`);
+      const catLabelEl = document.getElementById(`active-cat-label`);
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (!listEl) return;
+
+      const filtered = getFilteredRecipes();
+      if (summaryEl) {
+        summaryEl.textContent = `Showing ${filtered.length} of ${RECIPES.length} recipes`;
+      }
+      if (catLabelEl) {
+        catLabelEl.textContent = appState.activeCategory;
+      }
+      if (clearBtn) {
+        clearBtn.hidden = !appState.searchQuery.trim();
       }
 
-      if(active) {
-        detail.innerHTML = `
-          <div class="recipe-header">
-            <span class="category-badge">${active.category}</span>
-            <h2>${active.title}</h2>
-            <div class="meta-grid">
-              <span>⏱ Prep: ${active.prepTime || 'N/A'}</span>
-              <span>🔥 Oven: ${active.bakeTemp || 'N/A'}</span>
-              <span>🥣 Yield: ${active.yield || 'N/A'}</span>
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-list-state">
+          <strong>No matching recipes</strong>
+          <span>Try clearing your search or switching back to All categories.</span>
+          <button type="button" class="btn" onclick="resetFilters()">Reset filters</button>
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function(r) {
+        const isSelected = r.id === appState.selectedId;
+        const isFav = appState.favorites.includes(r.id);
+        return `<button type="button" role="option" aria-selected="${isSelected ? `true` : `false`}" class="recipe-item-btn${isSelected ? ` is-selected` : ``}" onclick="selectRecipe('${escapeHtml(r.id)}')">
+          <div class="recipe-item-top">
+            <span class="recipe-item-cat">${escapeHtml(r.category)}</span>
+            ${isFav ? `<span class="recipe-item-fav" aria-label="Favorited">★</span>` : ``}
+          </div>
+          <div class="recipe-item-title">${escapeHtml(r.title)}</div>
+          <div class="recipe-item-meta">
+            <span>${escapeHtml(r.temp)}</span>
+            <span>•</span>
+            <span>${escapeHtml(r.time)}</span>
+          </div>
+        </button>`;
+      }).join(``);
+    }
+
+    function renderRecipeDetail() {
+      const detailEl = document.getElementById(`recipe-detail`);
+      if (!detailEl) return;
+
+      let recipe = RECIPES.find(function(r) { return r.id === appState.selectedId; });
+      if (!recipe) {
+        recipe = RECIPES[0];
+        appState.selectedId = recipe.id;
+      }
+
+      const isFav = appState.favorites.includes(recipe.id);
+      const checkedMap = appState.checkedSteps[recipe.id] || {};
+      const preppedMap = appState.preppedIngredients[recipe.id] || {};
+      const totalSteps = recipe.steps.length;
+      let doneCount = 0;
+      for (let i = 0; i < totalSteps; i++) {
+        if (checkedMap[i]) doneCount++;
+      }
+      const pct = totalSteps > 0 ? Math.round((doneCount / totalSteps) * 100) : 0;
+
+      const ingGroupsHtml = recipe.ingredientGroups.map(function(grp, gIdx) {
+        const rowsHtml = grp.items.map(function(item, iIdx) {
+          const key = `${gIdx}-${iIdx}`;
+          const isPrepped = Boolean(preppedMap[key]);
+          const metricStr = formatMetricCell(item, appState.scale);
+          return `<div class="ing-row${isPrepped ? ` is-prepped` : ``}" role="button" tabindex="0" aria-pressed="${isPrepped ? `true` : `false`}" onclick="toggleIngredientPrepped('${escapeHtml(recipe.id)}', '${key}')" onkeydown="handleIngKey(event, '${escapeHtml(recipe.id)}', '${key}')">
+            <span class="ing-metric">${escapeHtml(metricStr)}</span>
+            <span class="ing-name">${escapeHtml(item.name)}</span>
+          </div>`;
+        }).join(``);
+
+        return `<div class="ing-group-card">
+          <h3 class="ing-group-title">${escapeHtml(grp.groupTitle)}</h3>
+          <div class="ing-grid">${rowsHtml}</div>
+        </div>`;
+      }).join(``);
+
+      const stepsHtml = recipe.steps.map(function(stepText, idx) {
+        const isDone = Boolean(checkedMap[idx]);
+        const checkId = `step-chk-${recipe.id}-${idx}`;
+        return `<li class="step-item${isDone ? ` is-done` : ``}" onclick="toggleStep('${escapeHtml(recipe.id)}', ${idx})">
+          <div class="step-check-wrap">
+            <input type="checkbox" id="${checkId}" class="step-checkbox" ${isDone ? `checked` : ``} aria-label="Mark step ${idx + 1} complete" onclick="event.stopPropagation(); toggleStep('${escapeHtml(recipe.id)}', ${idx})">
+            <span class="step-num">${idx + 1}</span>
+          </div>
+          <p class="step-text">${escapeHtml(stepText)}</p>
+        </li>`;
+      }).join(``);
+
+      const notesHtml = recipe.notes && recipe.notes.length
+        ? `<ul class="notes-list">${recipe.notes.map(function(n) { return `<li>${escapeHtml(n)}</li>`; }).join(``)}</ul>`
+        : ``;
+
+      const tableHtml = recipe.table
+        ? `<div class="ref-table-wrap">
+            <table class="ref-table">
+              <thead>
+                <tr>${recipe.table.headers.map(function(h) { return `<th>${escapeHtml(h)}</th>`; }).join(``)}</tr>
+              </thead>
+              <tbody>
+                ${recipe.table.rows.map(function(row) {
+                  return `<tr>${row.map(function(cell) { return `<td>${escapeHtml(cell)}</td>`; }).join(``)}</tr>`;
+                }).join(``)}
+              </tbody>
+            </table>
+          </div>`
+        : ``;
+
+      detailEl.innerHTML = `
+        <section class="hero-card" aria-labelledby="active-recipe-title">
+          <div class="hero-top-row">
+            <div class="badge-group">
+              <span class="badge badge-olive">${escapeHtml(recipe.category)}</span>
+              <span class="badge badge-pink">${escapeHtml(recipe.diet)}</span>
+              <span class="badge badge-neutral">Source: ${escapeHtml(recipe.source)}</span>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-fav${isFav ? ` is-active` : ``}" onclick="toggleFavorite('${escapeHtml(recipe.id)}')" aria-pressed="${isFav ? `true` : `false`}">
+                <span aria-hidden="true">${isFav ? `★` : `☆`}</span>
+                <span>${isFav ? `Favorited` : `Favorite`}</span>
+              </button>
+              <button type="button" class="btn" onclick="exportRecipeText('${escapeHtml(recipe.id)}')">Export .txt</button>
+              <span class="feedback-toast" id="detail-feedback" hidden></span>
             </div>
           </div>
-          <div class="section-title">🥣 Ingredients</div>
-          <ul class="ingredients-list">
-            ${active.ingredients ? active.ingredients.map(i => `<li>• ${i}</li>`).join('') : ''}
-          </ul>
-          <div class="section-title">👩‍🍳 Step-by-Step Instructions</div>
-          ${active.steps ? active.steps.map((s, idx) => `
-            <div class="step-item">
-              <input type="checkbox" id="step-${idx}">
-              <label for="step-${idx}"><strong>Step ${idx+1}:</strong> ${s}</label>
+
+          <h2 class="recipe-title" id="active-recipe-title">${escapeHtml(recipe.title)}</h2>
+          <p class="recipe-summary">${escapeHtml(recipe.summary)}</p>
+
+          <div class="specs-grid">
+            <div class="spec-tile">
+              <span class="spec-label">Yield / Pan</span>
+              <span class="spec-val">${escapeHtml(recipe.yield)}</span>
             </div>
-          `).join('') : ''}
-        `;
-      } else {
-        detail.innerHTML = '<p style="color:#777; font-size: 1.1rem;">No matching recipes found.</p>';
+            <div class="spec-tile">
+              <span class="spec-label">Target Temp</span>
+              <span class="spec-val">${escapeHtml(recipe.temp)}</span>
+            </div>
+            <div class="spec-tile">
+              <span class="spec-label">Bake / Chill Time</span>
+              <span class="spec-val">${escapeHtml(recipe.time)}</span>
+            </div>
+            <div class="spec-tile">
+              <span class="spec-label">Step Checklist</span>
+              <span class="spec-val">${doneCount} / ${totalSteps} done</span>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card" aria-labelledby="ingredients-heading">
+          <div class="section-head">
+            <div>
+              <h2 class="section-heading" id="ingredients-heading">Metric Ingredients</h2>
+            </div>
+            <div class="hero-actions">
+              <div class="scaler-group" role="group" aria-label="Batch multiplier">
+                <span class="scaler-label">Batch</span>
+                <button type="button" class="scale-btn${appState.scale === 0.5 ? ` is-active` : ``}" onclick="setBatchScale(0.5)">0.5×</button>
+                <button type="button" class="scale-btn${appState.scale === 1 ? ` is-active` : ``}" onclick="setBatchScale(1)">1×</button>
+                <button type="button" class="scale-btn${appState.scale === 2 ? ` is-active` : ``}" onclick="setBatchScale(2)">2×</button>
+              </div>
+              <button type="button" class="btn" onclick="copyIngredients('${escapeHtml(recipe.id)}')">Copy Metric List</button>
+            </div>
+          </div>
+          <div class="ingredient-groups-grid">
+            ${ingGroupsHtml}
+          </div>
+        </section>
+
+        <section class="section-card" aria-labelledby="method-heading">
+          <div class="section-head">
+            <h2 class="section-heading" id="method-heading">Interactive Method Checklist</h2>
+            <button type="button" class="btn" onclick="resetRecipeSteps('${escapeHtml(recipe.id)}')">Reset steps</button>
+          </div>
+          <ol class="steps-list">
+            ${stepsHtml}
+          </ol>
+        </section>
+
+        ${(notesHtml || tableHtml) ? `
+          <section class="section-card is-pink-highlight" aria-labelledby="notes-heading">
+            <div class="section-head">
+              <h2 class="section-heading" id="notes-heading">Storage, Finishing &amp; Baker's Notes</h2>
+            </div>
+            ${notesHtml}
+            ${tableHtml}
+          </section>
+        ` : ``}
+      `;
+    }
+
+    function showFeedback(message) {
+      const el = document.getElementById(`detail-feedback`);
+      if (!el) return;
+      el.textContent = message;
+      el.hidden = false;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        const latest = document.getElementById(`detail-feedback`);
+        if (latest) latest.hidden = true;
+      }, 2400);
+    }
+
+    function selectCategory(cat) {
+      appState.activeCategory = cat;
+      const filtered = getFilteredRecipes();
+      if (filtered.length > 0 && !filtered.some(function(r) { return r.id === appState.selectedId; })) {
+        appState.selectedId = filtered[0].id;
       }
+      renderCategoryBar();
+      renderRecipeList();
+      renderRecipeDetail();
+      persistState();
+    }
+
+    function handleSearchInput(val) {
+      appState.searchQuery = val || ``;
+      const filtered = getFilteredRecipes();
+      if (filtered.length > 0 && !filtered.some(function(r) { return r.id === appState.selectedId; })) {
+        appState.selectedId = filtered[0].id;
+      }
+      updateMobileClasses();
+      renderRecipeList();
+      renderRecipeDetail();
+    }
+
+    function clearSearch() {
+      appState.searchQuery = ``;
+      const input = document.getElementById(`recipe-search`);
+      if (input) input.value = ``;
+      updateMobileClasses();
+      renderRecipeList();
+      renderRecipeDetail();
+    }
+
+    function resetFilters() {
+      appState.activeCategory = `All`;
+      appState.searchQuery = ``;
+      const input = document.getElementById(`recipe-search`);
+      if (input) input.value = ``;
+      renderCategoryBar();
+      renderRecipeList();
+      renderRecipeDetail();
+      persistState();
     }
 
     function selectRecipe(id) {
-      activeRecipeId = id;
-      render();
+      appState.selectedId = id;
+      renderRecipeList();
+      renderRecipeDetail();
+      persistState();
+
+      if (isMobileViewport()) {
+        mobileSidebarOpen = false;
+        mobileSearchOpen = false;
+        updateMobileClasses();
+        const detail = document.getElementById(`recipe-detail`);
+        if (detail) {
+          detail.scrollIntoView({ behavior: `smooth`, block: `start` });
+        }
+      }
     }
 
-    function filterRecipes() {
-      render();
+    function toggleFavorite(id) {
+      const idx = appState.favorites.indexOf(id);
+      if (idx === -1) {
+        appState.favorites.push(id);
+        showFeedback(`Added to ★ Favorites`);
+      } else {
+        appState.favorites.splice(idx, 1);
+        showFeedback(`Removed from Favorites`);
+      }
+      renderCategoryBar();
+      renderRecipeList();
+      renderRecipeDetail();
+      persistState();
     }
 
-    render();
+    function setBatchScale(factor) {
+      appState.scale = factor;
+      renderRecipeDetail();
+      persistState();
+    }
+
+    function toggleStep(recipeId, stepIdx) {
+      if (!appState.checkedSteps[recipeId]) {
+        appState.checkedSteps[recipeId] = {};
+      }
+      appState.checkedSteps[recipeId][stepIdx] = !appState.checkedSteps[recipeId][stepIdx];
+      renderRecipeDetail();
+      persistState();
+    }
+
+    function resetRecipeSteps(recipeId) {
+      appState.checkedSteps[recipeId] = {};
+      appState.preppedIngredients[recipeId] = {};
+      renderRecipeDetail();
+      persistState();
+      showFeedback(`Checklist cleared`);
+    }
+
+    function toggleIngredientPrepped(recipeId, key) {
+      if (!appState.preppedIngredients[recipeId]) {
+        appState.preppedIngredients[recipeId] = {};
+      }
+      appState.preppedIngredients[recipeId][key] = !appState.preppedIngredients[recipeId][key];
+      renderRecipeDetail();
+      persistState();
+    }
+
+    function handleIngKey(evt, recipeId, key) {
+      if (evt.key === `Enter` || evt.key === ` `) {
+        evt.preventDefault();
+        toggleIngredientPrepped(recipeId, key);
+      }
+    }
+
+    function buildPlainRecipeText(recipe) {
+      const lines = [
+        `${recipe.title} (${appState.scale}x batch)`,
+        `Category: ${recipe.category} | Yield: ${recipe.yield} | Temp: ${recipe.temp} | Time: ${recipe.time}`,
+        `Source: ${recipe.source}`,
+        ``,
+        `INGREDIENTS:`
+      ];
+      recipe.ingredientGroups.forEach(function(grp) {
+        lines.push(`-- ${grp.groupTitle} --`);
+        grp.items.forEach(function(item) {
+          lines.push(`  • ${formatMetricCell(item, appState.scale)}: ${item.name}`);
+        });
+      });
+      lines.push(``);
+      lines.push(`METHOD:`);
+      recipe.steps.forEach(function(s, idx) {
+        lines.push(`  ${idx + 1}. ${s}`);
+      });
+      if (recipe.notes && recipe.notes.length) {
+        lines.push(``);
+        lines.push(`NOTES:`);
+        recipe.notes.forEach(function(n) {
+          lines.push(`  - ${n}`);
+        });
+      }
+      return lines.join(`\n`);
+    }
+
+    function copyIngredients(recipeId) {
+      const recipe = RECIPES.find(function(r) { return r.id === recipeId; });
+      if (!recipe) return;
+      const lines = [`${recipe.title} (${appState.scale}x)`];
+      recipe.ingredientGroups.forEach(function(grp) {
+        lines.push(grp.groupTitle);
+        grp.items.forEach(function(item) {
+          lines.push(`- ${formatMetricCell(item, appState.scale)} ${item.name}`);
+        });
+      });
+      const text = lines.join(`\n`);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(text).then(function() {
+          showFeedback(`Metric list copied`);
+        }).catch(function() {
+          showFeedback(`Ready to export (.txt)`);
+        });
+      } else {
+        showFeedback(`Use Export .txt to save`);
+      }
+    }
+
+    function exportRecipeText(recipeId) {
+      const recipe = RECIPES.find(function(r) { return r.id === recipeId; });
+      if (!recipe) return;
+      const content = buildPlainRecipeText(recipe);
+      const filename = `${recipe.id}.txt`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        showFeedback(`Downloaded ${filename}`);
+        return;
+      }
+      const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showFeedback(`Downloaded ${filename}`);
+    }
+
+    async function initApp() {
+      /* Render initial default state synchronously first so no undefined state ever occurs */
+      renderCategoryBar();
+      renderRecipeList();
+      renderRecipeDetail();
+      updateMobileClasses();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.selectedId && RECIPES.some(function(r) { return r.id === saved.selectedId; })) {
+              appState.selectedId = saved.selectedId;
+            }
+            if (saved.activeCategory && CATEGORIES.includes(saved.activeCategory)) {
+              appState.activeCategory = saved.activeCategory;
+            }
+            if (saved.scale === 0.5 || saved.scale === 1 || saved.scale === 2) {
+              appState.scale = saved.scale;
+            }
+            if (Array.isArray(saved.favorites)) {
+              appState.favorites = saved.favorites;
+            }
+            if (saved.checkedSteps && typeof saved.checkedSteps === `object`) {
+              appState.checkedSteps = saved.checkedSteps;
+            }
+            if (saved.preppedIngredients && typeof saved.preppedIngredients === `object`) {
+              appState.preppedIngredients = saved.preppedIngredients;
+            }
+            renderCategoryBar();
+            renderRecipeList();
+            renderRecipeDetail();
+          }
+        } catch (err) {
+          /* Keep default state on error */
+        }
+
+        if (typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+    }
+
+    window.addEventListener(`DOMContentLoaded`, initApp);
   </script>
 </body>
 </html>
