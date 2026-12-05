@@ -1045,6 +1045,20 @@
           </div>
         </div>
 
+        <!-- FIX: Inline styling block to prevent tile overlapping -->
+        <style>
+          #recipe-list {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 10px !important;
+            overflow-y: auto !important;
+            max-height: calc(100vh - 220px) !important;
+          }
+          #recipe-list > * {
+            flex-shrink: 0 !important;
+          }
+        </style>
+
         <div class="recipe-list" id="recipe-list" role="listbox" aria-label="Recipes"></div>
       </aside>
 
